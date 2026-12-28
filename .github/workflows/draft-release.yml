@@ -12,7 +12,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Draft Release
-        uses: release-drafter/release-drafter@v7
+        uses: release-drafter/release-drafter@v8
         with:
           name: ${{ github.ref_name }}
           tag: ${{ github.ref_name }}
