@@ -31,6 +31,14 @@ This documentation refers to release [v5.2.0](https://github.com/openhab/openhab
 
 - Added [`Oven`](#oven) support (`OnOff`, `StartStop`, `TemperatureControl`)
 - Added [`PressureCooker`](#pressurecooker) support (`OnOff`, `StartStop`)
+- PINs written without quotes are now enforced
+- Synonyms are optional in all `key=name:synonym` settings, and malformed entries no longer break a device
+- Modes are now named by their first synonym instead of the internal value
+- One broken device configuration no longer makes the whole device sync fail
+- Thermostat temperature ranges can be moved up or down in one command
+- Unknown item states (`NULL`, `UNDEF`) and expired logins are reported as such
+- `inverted="true"` in quotes now works, unmute without a `tvMute` item is reported as not supported
+- `waitForStateChange` is capped at 10 seconds
 
 ### v5.2.0
 
@@ -830,6 +838,8 @@ If you do not want to adjust your labels to be human spellable, you can use the 
 
 Furthermore, you can state synonyms for the device name: `Switch KitchenLight "Kitchen Lights" { synonyms="Top Light", ga="Light" }`.
 
+In settings that map a value or key to names, like `fanSpeeds`, `fanModeSettings`, `settings`, `armLevels`, `availableInputs` or `availableApplications`, the names after `=` are optional. The first one is the main name, further ones are separated by `:`. Without any name, the value or key itself is used. For `availableChannels` only the channel number is required.
+
 To ease setting up new devices you can add a room hint: `[ roomHint="Living Room" ]` or a structure hint: `[ structureHint="My Home" ]`.
 
 For devices supporting the `OnOff` trait, the attribute `[ queryOnly=true ]` can be configured.
@@ -876,6 +886,8 @@ Example:
 Switch DoorLock   "Front Door"  { ga="Lock" [ ackNeeded=true ] }
 Switch HouseAlarm "House Alarm" { ga="SecuritySystem" [ pinNeeded="1234" ] }
 ```
+
+Put the PIN in quotes. Without quotes it is read as a number and leading zeros are lost.
 
 ## Setup & Usage of the Google Home App
 
