@@ -887,7 +887,7 @@ Switch DoorLock   "Front Door"  { ga="Lock" [ ackNeeded=true ] }
 Switch HouseAlarm "House Alarm" { ga="SecuritySystem" [ pinNeeded="1234" ] }
 ```
 
-Put the PIN in quotes. Without quotes it is read as a number and leading zeros are lost.
+Put the PIN in quotes. Without quotes, it is read as a number and leading zeros are lost.
 
 ## Setup & Usage of the Google Home App
 
