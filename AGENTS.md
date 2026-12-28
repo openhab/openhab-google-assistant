@@ -6,7 +6,7 @@ This repository implements a Google Assistant Smart Home Action for OpenHAB, ena
 
 **Architecture**: Node.js serverless application (Google Cloud Functions) with Express.js test server
 **Languages**: JavaScript (ES2020)
-**Framework**: Google Actions on Google SDK
+**Framework**: none, `functions/index.js` answers Google's smart home intents itself
 **Testing**: Jest with high coverage (collected, not threshold-enforced — see Build Validation below)
 **Size**: Medium-sized project (~150 `.js` files across `functions/` and `tests/`)
 
@@ -140,7 +140,7 @@ The project uses a **registry-based command architecture** for managing Google A
 - `eslint.config.mjs`: ESLint 9.x flat config + Prettier (printWidth: 120, singleQuote: true)
 - `.markdownlint.yaml`: Markdown linting (MD013, MD025, MD033, MD040 disabled)
 - `package.json`: Root dependencies (Express for dev server)
-- `functions/package.json`: Cloud Function dependencies (actions-on-google)
+- `functions/package.json`: Cloud Function manifest (no runtime dependencies)
 
 ## CI/CD Pipeline & Validation
 
