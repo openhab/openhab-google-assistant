@@ -11,6 +11,10 @@ const ackSupported = [
   'action.devices.commands.TemperatureRelative'
 ];
 
+// a waiting request occupies a function instance, so user config must not set this freely
+const MAX_STATE_WAIT_SECONDS = 10;
+
+const { describeError } = require('../utilities.js');
 const findDeviceType = require('../deviceMatcher').findDeviceType;
 const { ERROR_CODES, CHALLENGE_TYPES, GoogleAssistantError } = require('../googleErrorCodes.js');
 
@@ -111,6 +115,20 @@ class DefaultCommand {
 
   /**
    * @param {object} device
+   * @param {string} name member the command needs
+   * @param {string} message error text if it is not configured
+   * @returns {string} item name of the member
+   */
+  static requireMember(device, name, message) {
+    const members = this.getMembers(device);
+    if (name in members) {
+      return members[name];
+    }
+    throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, message);
+  }
+
+  /**
+   * @param {object} device
    */
   static isInverted(device) {
     return !!device.customData?.inverted;
@@ -174,7 +192,7 @@ class DefaultCommand {
   }
 
   static getDelayPromise(device) {
-    const secondsToWait = device.customData?.waitForStateChange || 0;
+    const secondsToWait = Math.min(device.customData?.waitForStateChange || 0, MAX_STATE_WAIT_SECONDS);
     if (secondsToWait === 0) {
       return Promise.resolve();
     }
@@ -207,6 +225,28 @@ class DefaultCommand {
         }
       });
     });
+  }
+
+  /**
+   * @param {object} device
+   * @param {object} error
+   */
+  static getErrorResponse(device, error) {
+    return {
+      ids: [device.id],
+      status: 'ERROR',
+      errorCode:
+        typeof error.errorCode === 'string'
+          ? error.errorCode
+          : error.statusCode === 401
+            ? ERROR_CODES.AUTH_EXPIRED
+            : error.statusCode === 404
+              ? ERROR_CODES.DEVICE_NOT_FOUND
+              : error.statusCode === 400
+                ? ERROR_CODES.NOT_SUPPORTED
+                : ERROR_CODES.DEVICE_OFFLINE,
+      ...(error.debugString && { debugString: error.debugString })
+    };
   }
 
   /**
@@ -279,20 +319,8 @@ class DefaultCommand {
           });
         })
         .catch((error) => {
-          console.error(`openhabGoogleAssistant - ${this.type}: ERROR ${JSON.stringify(error)}`);
-          commandsResponse.push({
-            ids: [device.id],
-            status: 'ERROR',
-            errorCode:
-              typeof error.errorCode === 'string'
-                ? error.errorCode
-                : error.statusCode === 404
-                  ? ERROR_CODES.DEVICE_NOT_FOUND
-                  : error.statusCode === 400
-                    ? ERROR_CODES.NOT_SUPPORTED
-                    : ERROR_CODES.DEVICE_OFFLINE,
-            ...(error.debugString && { debugString: error.debugString })
-          });
+          console.error(`openhabGoogleAssistant - ${this.type}: ERROR ${describeError(error)}`);
+          commandsResponse.push(this.getErrorResponse(device, error));
         });
     });
     return Promise.all(promises).then(() => commandsResponse);

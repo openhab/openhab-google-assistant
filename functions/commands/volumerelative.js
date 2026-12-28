@@ -17,11 +17,7 @@ class VolumeRelative extends DefaultCommand {
 
   static getItemName(device) {
     if (this.getDeviceType(device) === 'TV') {
-      const members = this.getMembers(device);
-      if ('tvVolume' in members) {
-        return members.tvVolume;
-      }
-      throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'TV has no tvVolume member configured');
+      return this.requireMember(device, 'tvVolume', 'TV has no tvVolume member configured');
     }
     return device.id;
   }
@@ -37,6 +33,9 @@ class VolumeRelative extends DefaultCommand {
       }
     }
     const level = parseInt(state) + params.relativeSteps;
+    if (isNaN(level)) {
+      throw new GoogleAssistantError(ERROR_CODES.DEVICE_NOT_READY, `Current volume is unknown: ${state}`);
+    }
     return (level < 0 ? 0 : level > 100 ? 100 : level).toString();
   }
 

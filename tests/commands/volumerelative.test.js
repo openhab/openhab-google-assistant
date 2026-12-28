@@ -60,6 +60,10 @@ describe('volumeRelative Command', () => {
         Command.convertParamsToValue(params, {}, { customData: { deviceType: 'TV' } });
       }).toThrow();
     });
+
+    test.each(['NULL', 'UNDEF'])('convertParamsToValue rejects a %s state', (state) => {
+      expect(() => Command.convertParamsToValue({ relativeSteps: 5 }, { state }, {})).toThrow('unknown');
+    });
   });
 
   test('getResponseStates', () => {

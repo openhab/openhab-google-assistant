@@ -22,12 +22,9 @@ class ColorAbsoluteTemperature extends DefaultCommand {
 
   static getItemName(device) {
     if (this.getDeviceType(device) === 'SpecialColorLight') {
-      const members = this.getMembers(device);
-      if ('lightColorTemperature' in members) {
-        return members.lightColorTemperature;
-      }
-      throw new GoogleAssistantError(
-        ERROR_CODES.NOT_SUPPORTED,
+      return this.requireMember(
+        device,
+        'lightColorTemperature',
         'SpecialColorLight has no lightColorTemperature member configured'
       );
     }
@@ -57,6 +54,10 @@ class ColorAbsoluteTemperature extends DefaultCommand {
     }
     const hsv = convertRgbToHsv(convertKelvinToRgb(params.color.temperature));
     const hsvArray = item.state.split(',').map((val) => Number(val));
+    // the brightness is taken over from the current state, so it has to be known
+    if (isNaN(hsvArray[2])) {
+      throw new GoogleAssistantError(ERROR_CODES.DEVICE_NOT_READY, `Current color is unknown: ${item.state}`);
+    }
     return [Math.round(hsv.hue * 100) / 100, Math.round(hsv.saturation * 1000) / 10, hsvArray[2]].join(',');
   }
 

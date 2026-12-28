@@ -30,7 +30,9 @@ class ClimateSensor extends DefaultDevice {
 
       const config = this.getConfig(item);
       if ('temperatureRange' in config) {
-        const [min, max] = config.temperatureRange.split(',').map((s) => parseFloat(s.trim()));
+        const [min, max] = String(config.temperatureRange)
+          .split(',')
+          .map((s) => parseFloat(s.trim()));
         if (!isNaN(min) && !isNaN(max)) {
           attributes.temperatureRange = {
             minThresholdCelsius: min,

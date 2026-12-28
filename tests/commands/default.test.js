@@ -547,6 +547,19 @@ describe('Default Command', () => {
         expect(sendCommandMock).toHaveBeenCalledTimes(1);
         expect(result).toStrictEqual([{ someError: true }]);
       });
+
+      test('getDelayPromise caps the wait', async () => {
+        jest.useFakeTimers();
+        jest.spyOn(console, 'log').mockImplementation(() => {});
+        const done = jest.fn();
+        Command.getDelayPromise({ customData: { waitForStateChange: 600 } }).then(done);
+
+        await jest.advanceTimersByTimeAsync(10000);
+
+        expect(done).toHaveBeenCalled();
+        jest.useRealTimers();
+        jest.restoreAllMocks();
+      });
     });
   });
 });

@@ -1,4 +1,5 @@
 /* eslint-disable no-unused-vars */
+const { splitList } = require('../utilities.js');
 const packageVersion = require('../package.json').version;
 
 class DefaultDevice {
@@ -52,7 +53,11 @@ class DefaultDevice {
    * @param {object} item
    */
   static getConfig(item) {
-    return item?.metadata?.ga?.config || {};
+    const config = item?.metadata?.ga?.config || {};
+    // quoted values arrive as text; commands and states must read the flag the same way
+    return typeof config.inverted === 'string'
+      ? { ...config, inverted: config.inverted.toLowerCase() === 'true' }
+      : config;
   }
 
   /**
@@ -69,10 +74,7 @@ class DefaultDevice {
       name: {
         name: deviceName,
         defaultNames: [deviceName],
-        nicknames: [
-          deviceName,
-          ...(item.metadata?.synonyms ? item.metadata.synonyms.value.split(',').map((s) => s.trim()) : [])
-        ]
+        nicknames: [deviceName, ...(item.metadata?.synonyms ? splitList(item.metadata.synonyms.value) : [])]
       },
       willReportState: false,
       roomHint: config.roomHint,
@@ -98,8 +100,10 @@ class DefaultDevice {
     if (!!config.ackNeeded === true || !!config.tfaAck === true) {
       metadata.customData.ackNeeded = true;
     }
-    if (typeof config.pinNeeded === 'string' || typeof config.tfaPin === 'string') {
-      metadata.customData.pinNeeded = config.pinNeeded || config.tfaPin;
+    // unquoted PINs in .items files arrive as numbers; Google sends the spoken PIN as a string
+    const pin = [config.pinNeeded, config.tfaPin].find((value) => value || value === 0);
+    if (pin !== undefined) {
+      metadata.customData.pinNeeded = String(pin);
       if (config.pinOnDisarmOnly === true) {
         metadata.customData.pinOnDisarmOnly = true;
       }

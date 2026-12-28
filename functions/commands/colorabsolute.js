@@ -41,14 +41,7 @@ class ColorAbsolute extends DefaultCommand {
 
   static getItemName(device) {
     if (this.getDeviceType(device) === 'SpecialColorLight') {
-      const members = this.getMembers(device);
-      if ('lightColor' in members) {
-        return members.lightColor;
-      }
-      throw new GoogleAssistantError(
-        ERROR_CODES.NOT_SUPPORTED,
-        'SpecialColorLight has no lightColor member configured'
-      );
+      return this.requireMember(device, 'lightColor', 'SpecialColorLight has no lightColor member configured');
     }
     return device.id;
   }

@@ -71,7 +71,7 @@ describe('DynamicModesDevice Device', () => {
                 setting_values: [
                   {
                     lang: 'en',
-                    setting_synonym: ['setting1', 'mode_value', 'alternate_mode_value']
+                    setting_synonym: ['mode_value', 'alternate_mode_value', 'setting1']
                   }
                 ]
               },
@@ -80,7 +80,7 @@ describe('DynamicModesDevice Device', () => {
                 setting_values: [
                   {
                     lang: 'en',
-                    setting_synonym: ['setting2', 'mode_value2']
+                    setting_synonym: ['mode_value2', 'setting2']
                   }
                 ]
               }

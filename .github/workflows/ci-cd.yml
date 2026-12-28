@@ -17,15 +17,15 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Lint Markdown files
-      uses: nosborn/github-action-markdown-cli@v3.5.0
+      uses: nosborn/github-action-markdown-cli@508d6cefd8f0cc99eab5d2d4685b1d5f470042c1 # v3.5.0
       with:
         files: .
 
     - name: Check spelling
-      uses: reviewdog/action-misspell@v1
+      uses: reviewdog/action-misspell@e7d3587f2dc1c4648266ac00a4ab7142273e8300 # v1.31.2
       with:
         github_token: ${{ secrets.github_token }}
         locale: 'US'
@@ -34,7 +34,7 @@ jobs:
         exclude: '*.json'
 
     - name: Check style and grammar
-      uses: reviewdog/action-languagetool@v1
+      uses: reviewdog/action-languagetool@7d3a8b5e6ca46585fc7cdbf9fee76ad359216953 # v1.24.0
       with:
         github_token: ${{ secrets.github_token }}
         patterns: 'README.md docs/*.md'
@@ -45,10 +45,10 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Use Node.js 22.x
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: 22.x
         cache: 'npm'
@@ -63,7 +63,7 @@ jobs:
       run: npm run test-ci
 
     - name: Upload Test Coverage
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: coverage
         path: coverage/
@@ -74,15 +74,15 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Initialize CodeQL
-      uses: github/codeql-action/init@v4
+      uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
       with:
         languages: javascript
 
     - name: Perform CodeQL Analysis
-      uses: github/codeql-action/analyze@v4
+      uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
 
   deployment:
     if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'release'
@@ -92,10 +92,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Use Node.js 22.x
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
           cache: 'npm'
@@ -106,12 +106,12 @@ jobs:
         run: npm ci
 
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v3.1.0
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
 
       - name: Deploy to Google Cloud Functions
-        uses: google-github-actions/deploy-cloud-functions@v2.1.0
+        uses: google-github-actions/deploy-cloud-functions@b418957976ca9302f13bf31bd06aa0256b8263e1 # v2.1.0
         with:
           name: ${{ github.event_name == 'release' && 'openhabGoogleAssistant' || 'openhabGoogleAssistant_test' }}
           runtime: nodejs22

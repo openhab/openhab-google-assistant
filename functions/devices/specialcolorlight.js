@@ -35,7 +35,9 @@ class SpecialColorLight extends DefaultDevice {
     }
     const config = this.getConfig(item);
     if ('colorTemperatureRange' in config) {
-      const [min, max] = config.colorTemperatureRange.split(',').map((s) => Number(s.trim()));
+      const [min, max] = String(config.colorTemperatureRange)
+        .split(',')
+        .map((s) => Number(s.trim()));
       if (!isNaN(min) && !isNaN(max)) {
         const colorUnit = this.getColorUnit(item);
         attributes.colorTemperatureRange = {
@@ -137,7 +139,7 @@ class SpecialColorLight extends DefaultDevice {
 
   static getColorUnit(item) {
     const colorUnit = this.getConfig(item).colorUnit || 'percent';
-    return colorUnit.toLowerCase();
+    return String(colorUnit).toLowerCase();
   }
 
   static getColorTemperatureInverted(item) {

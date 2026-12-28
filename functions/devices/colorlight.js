@@ -15,7 +15,9 @@ class ColorLight extends DefaultDevice {
     };
     const config = this.getConfig(item);
     if ('colorTemperatureRange' in config) {
-      const [min, max] = config.colorTemperatureRange.split(',').map((s) => Number(s.trim()));
+      const [min, max] = String(config.colorTemperatureRange)
+        .split(',')
+        .map((s) => Number(s.trim()));
       if (!isNaN(min) && !isNaN(max)) {
         attributes.colorTemperatureRange = {
           temperatureMinK: min,

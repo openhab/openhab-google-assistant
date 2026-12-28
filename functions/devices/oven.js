@@ -56,7 +56,9 @@ class Oven extends DefaultDevice {
         maxThresholdCelsius: 300
       };
       if ('temperatureRange' in config) {
-        const [min, max] = config.temperatureRange.split(',').map((s) => parseFloat(s.trim()));
+        const [min, max] = String(config.temperatureRange)
+          .split(',')
+          .map((s) => parseFloat(s.trim()));
         if (!isNaN(min) && !isNaN(max) && min < max) {
           attributes.temperatureRange = {
             minThresholdCelsius: min,

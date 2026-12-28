@@ -12,11 +12,7 @@ class SetVolume extends DefaultCommand {
 
   static getItemName(device) {
     if (this.getDeviceType(device) === 'TV') {
-      const members = this.getMembers(device);
-      if ('tvVolume' in members) {
-        return members.tvVolume;
-      }
-      throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'TV has no tvVolume member configured');
+      return this.requireMember(device, 'tvVolume', 'TV has no tvVolume member configured');
     }
     return device.id;
   }

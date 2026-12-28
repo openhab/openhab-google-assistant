@@ -17,12 +17,9 @@ class ThermostatTemperatureSetpoint extends DefaultCommand {
   }
 
   static getItemName(device) {
-    const members = this.getMembers(device);
-    if ('thermostatTemperatureSetpoint' in members) {
-      return members.thermostatTemperatureSetpoint;
-    }
-    throw new GoogleAssistantError(
-      ERROR_CODES.NOT_SUPPORTED,
+    return this.requireMember(
+      device,
+      'thermostatTemperatureSetpoint',
       'Thermostat has no thermostatTemperatureSetpoint member configured'
     );
   }

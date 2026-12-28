@@ -1,4 +1,5 @@
 const DefaultDevice = require('./default.js');
+const { splitList } = require('../utilities.js');
 const convertFahrenheitToCelsius = require('../utilities.js').convertFahrenheitToCelsius;
 const { ERROR_CODES, GoogleAssistantError } = require('../googleErrorCodes.js');
 
@@ -25,7 +26,9 @@ class Thermostat extends DefaultDevice {
       thermostatTemperatureUnit: this.useFahrenheit(item) ? 'F' : 'C'
     };
     if ('thermostatTemperatureRange' in config) {
-      const [min, max] = config.thermostatTemperatureRange.split(',').map((s) => parseFloat(s.trim()));
+      const [min, max] = String(config.thermostatTemperatureRange)
+        .split(',')
+        .map((s) => parseFloat(s.trim()));
       if (!isNaN(min) && !isNaN(max)) {
         attributes.thermostatTemperatureRange = {
           minThresholdCelsius: min,
@@ -87,7 +90,7 @@ class Thermostat extends DefaultDevice {
     const config = this.getConfig(item);
     let thermostatModes = ['off', 'heat', 'cool', 'on', 'heatcool', 'auto', 'eco'];
     if ('thermostatModes' in config) {
-      thermostatModes = config.thermostatModes.split(',').map((s) => s.trim());
+      thermostatModes = splitList(config.thermostatModes);
     }
     const modeMap = {};
     thermostatModes.forEach((pair) => {

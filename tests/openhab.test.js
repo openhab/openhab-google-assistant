@@ -48,6 +48,14 @@ describe('OpenHAB', () => {
         payload: payload
       });
     });
+
+    test('onSync reports an expired login', async () => {
+      const openHAB = new OpenHAB({ getItems: () => Promise.reject({ statusCode: 401 }) });
+
+      const result = await openHAB.onSync({ requestId: '1' }, {});
+
+      expect(result.payload.errorCode).toBe('authExpired');
+    });
   });
 
   describe('handleSync', () => {
@@ -212,6 +220,31 @@ describe('OpenHAB', () => {
           }
         ]
       });
+    });
+
+    test('handleSync skips an item with a broken config', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      jest.spyOn(require('../functions/devices/tv.js'), 'getMetadata').mockImplementation(() => {
+        throw new TypeError('broken config');
+      });
+      const openHAB = new OpenHAB({
+        getItems: () =>
+          Promise.resolve([
+            {
+              name: 'BrokenTV',
+              type: 'Group',
+              metadata: { ga: { value: 'TV', config: {} } }
+            },
+            { name: 'Player', type: 'Player', groupNames: ['BrokenTV'], metadata: { ga: { value: 'tvTransport' } } },
+            { name: 'Switch', type: 'Switch', metadata: { ga: { value: 'SWITCH' } } }
+          ])
+      });
+
+      const result = await openHAB.handleSync();
+
+      expect(result.devices.map((device) => device.id)).toStrictEqual(['Switch']);
+
+      jest.restoreAllMocks();
     });
   });
 
@@ -514,6 +547,45 @@ describe('OpenHAB', () => {
         }
       });
     });
+
+    test('handleQuery reports an expired login', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const openHAB = new OpenHAB({ getItem: () => Promise.reject({ statusCode: 401 }) });
+
+      const result = await openHAB.handleQuery([{ id: 'Item' }]);
+
+      expect(result.devices.Item.errorCode).toBe('authExpired');
+      jest.restoreAllMocks();
+    });
+
+    test('handleQuery reports an UNDEF item as not ready', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const openHAB = new OpenHAB({
+        getItem: () =>
+          Promise.resolve({ name: 'Item', type: 'Switch', state: 'UNDEF', metadata: { ga: { value: 'SWITCH' } } })
+      });
+
+      const result = await openHAB.handleQuery([{ id: 'Item' }]);
+
+      expect(result.devices.Item.errorCode).toBe('deviceNotReady');
+      jest.restoreAllMocks();
+    });
+
+    test.each([
+      ['FAN', 'Dimmer'],
+      ['HUMIDIFIER', 'Number'],
+      ['BLINDS', 'Rollershutter']
+    ])('handleQuery reports an UNDEF single item %s as not ready', async (value, type) => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const openHAB = new OpenHAB({
+        getItem: () => Promise.resolve({ name: 'Item', type, state: 'UNDEF', metadata: { ga: { value } } })
+      });
+
+      const result = await openHAB.handleQuery([{ id: 'Item' }]);
+
+      expect(result.devices.Item.errorCode).toBe('deviceNotReady');
+      jest.restoreAllMocks();
+    });
   });
 
   describe('onExecute', () => {
@@ -585,6 +657,23 @@ describe('OpenHAB', () => {
         requestId: '1234',
         payload: payload
       });
+    });
+
+    test('onExecute and onQuery do not log PINs', async () => {
+      const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const openHAB = new OpenHAB({});
+      const devices = [{ id: 'Door', customData: { pinNeeded: '9876' } }];
+      jest.spyOn(openHAB, 'handleExecute').mockResolvedValue({});
+      jest.spyOn(openHAB, 'handleQuery').mockResolvedValue({});
+      const execution = [{ command: 'action.devices.commands.LockUnlock', challenge: { pin: '5432' } }];
+
+      await openHAB.onExecute({ inputs: [{ payload: { commands: [{ devices, execution }] } }] }, {});
+      await openHAB.onQuery({ inputs: [{ payload: { devices } }] }, {});
+
+      expect(JSON.stringify(log.mock.calls)).not.toMatch(/9876|5432/);
+
+      jest.restoreAllMocks();
     });
   });
 
@@ -762,14 +851,14 @@ describe('OpenHAB', () => {
         }
       ];
       const result = await openHAB.handleExecute(commands);
-      expect(getItemMock).toHaveBeenCalledTimes(2);
+      expect(getItemMock).toHaveBeenCalledTimes(1);
       expect(sendCommandMock).toHaveBeenCalledTimes(2);
       expect(result).toStrictEqual({
         commands: [
           {
             ids: ['TestItem'],
             states: {
-              thermostatTemperatureSetpointHigh: 25,
+              thermostatTemperatureSetpointHigh: 20,
               thermostatTemperatureSetpointLow: 10,
               online: true
             },
@@ -779,7 +868,7 @@ describe('OpenHAB', () => {
       });
     });
 
-    test('handleExecute ThermostatTemperatureSetRange short-circuits on SetHigh error', async () => {
+    test('handleExecute ThermostatTemperatureSetRange writes nothing without the acknowledgement', async () => {
       getItemMock.mockResolvedValue({
         name: 'TestItem',
         type: 'Group',
@@ -821,7 +910,6 @@ describe('OpenHAB', () => {
         }
       ];
       const result = await openHAB.handleExecute(commands);
-      // SetHigh requires ack — SetLow must not be called
       expect(sendCommandMock).not.toHaveBeenCalled();
       expect(result).toStrictEqual({
         commands: [
@@ -832,11 +920,119 @@ describe('OpenHAB', () => {
             challengeNeeded: { type: 'ackNeeded' },
             states: {
               thermostatTemperatureSetpointHigh: 20,
-              thermostatTemperatureSetpointLow: 5
+              thermostatTemperatureSetpointLow: 10
             }
           }
         ]
       });
+    });
+
+    test.each([
+      ['only the high value is set already', '24', '20', [['Low', '18']], 'SUCCESS'],
+      ['only the low value is set already', '26', '18', [['High', '24']], 'SUCCESS'],
+      ['both values are set already', '24', '18', [], 'ERROR']
+    ])('ThermostatTemperatureSetRange with checkState when %s', async (_, currentHigh, currentLow, sent, status) => {
+      const member = (name, ga, state) => ({ name, type: 'Number', state, metadata: { ga: { value: ga } } });
+      const sendCommand = jest.fn().mockResolvedValue();
+      const openHAB = new OpenHAB({
+        sendCommand,
+        getItem: () =>
+          Promise.resolve({
+            name: 'Thermostat',
+            type: 'Group',
+            metadata: { ga: { value: 'THERMOSTAT' } },
+            members: [
+              member('High', 'thermostatTemperatureSetpointHigh', currentHigh),
+              member('Low', 'thermostatTemperatureSetpointLow', currentLow)
+            ]
+          })
+      });
+      const members = { thermostatTemperatureSetpointHigh: 'High', thermostatTemperatureSetpointLow: 'Low' };
+
+      const result = await openHAB.handleExecute([
+        {
+          devices: [{ id: 'Thermostat', customData: { deviceType: 'Thermostat', checkState: true, members } }],
+          execution: [
+            {
+              command: 'action.devices.commands.ThermostatTemperatureSetRange',
+              params: { thermostatTemperatureSetpointHigh: 24, thermostatTemperatureSetpointLow: 18 }
+            }
+          ]
+        }
+      ]);
+
+      expect(sendCommand.mock.calls).toStrictEqual(sent);
+      expect(result.commands.map((response) => response.status)).toStrictEqual([status]);
+    });
+
+    test('handleExecute reports an expired login', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const openHAB = new OpenHAB({ sendCommand: () => Promise.reject({ statusCode: 401 }) });
+
+      const result = await openHAB.handleExecute([
+        { devices: [{ id: 'Item' }], execution: [{ command: 'action.devices.commands.OnOff', params: { on: true } }] }
+      ]);
+
+      expect(result.commands[0].errorCode).toBe('authExpired');
+      jest.restoreAllMocks();
+    });
+
+    test.each([
+      [
+        'moving the range down writes the low value first',
+        18,
+        20,
+        [
+          ['Low', '18'],
+          ['High', '20']
+        ]
+      ],
+      [
+        'moving the range up writes the high value first',
+        26,
+        28,
+        [
+          ['High', '28'],
+          ['Low', '26']
+        ]
+      ],
+      ['an out of range value writes nothing', 18, 25, []]
+    ])('ThermostatTemperatureSetRange: %s', async (_, low, high, sent) => {
+      const member = (name, ga, state) => ({ name, type: 'Number', state, metadata: { ga: { value: ga } } });
+      const sendCommand = jest.fn().mockResolvedValue();
+      const openHAB = new OpenHAB({
+        sendCommand,
+        getItem: () =>
+          Promise.resolve({
+            name: 'Thermostat',
+            type: 'Group',
+            metadata: {
+              ga: {
+                value: 'THERMOSTAT',
+                config: { thermostatTemperatureRange: low === 18 && high === 25 ? '20,30' : '10,30' }
+              }
+            },
+            members: [
+              member('High', 'thermostatTemperatureSetpointHigh', '24'),
+              member('Low', 'thermostatTemperatureSetpointLow', '22')
+            ]
+          })
+      });
+      const members = { thermostatTemperatureSetpointHigh: 'High', thermostatTemperatureSetpointLow: 'Low' };
+
+      await openHAB.handleExecute([
+        {
+          devices: [{ id: 'Thermostat', customData: { deviceType: 'Thermostat', members } }],
+          execution: [
+            {
+              command: 'action.devices.commands.ThermostatTemperatureSetRange',
+              params: { thermostatTemperatureSetpointHigh: high, thermostatTemperatureSetpointLow: low }
+            }
+          ]
+        }
+      ]);
+
+      expect(sendCommand.mock.calls).toStrictEqual(sent);
     });
   });
 });

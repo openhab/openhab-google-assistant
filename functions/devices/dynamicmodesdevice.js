@@ -1,4 +1,5 @@
 const DefaultDevice = require('./default.js');
+const { parseSynonymList, splitList } = require('../utilities.js');
 
 class DynamicModesDevice extends DefaultDevice {
   static getTraits() {
@@ -16,10 +17,14 @@ class DynamicModesDevice extends DefaultDevice {
   static getAttributes(item) {
     const config = this.getConfig(item);
     const members = this.getMembers(item);
-    if (!config.mode || !('modesSettings' in members) || !members.modesSettings.state.includes('=')) {
+    if (!config.mode || !('modesSettings' in members) || ['NULL', 'UNDEF'].includes(members.modesSettings.state)) {
       return {};
     }
-    const modeNames = config.mode.split(',').map((s) => s.trim());
+    const settings = parseSynonymList(members.modesSettings.state);
+    if (!settings.length) {
+      return {};
+    }
+    const modeNames = splitList(config.mode);
     const attributes = {
       availableModes: [
         {
@@ -35,22 +40,11 @@ class DynamicModesDevice extends DefaultDevice {
         }
       ]
     };
-    members.modesSettings.state.split(',').forEach((setting) => {
-      try {
-        const [settingName, settingSynonyms] = setting
-          .trim()
-          .split('=')
-          .map((s) => s.trim());
-        attributes.availableModes[0].settings.push({
-          setting_name: settingName,
-          setting_values: [
-            {
-              setting_synonym: [settingName].concat(settingSynonyms.split(':').map((s) => s.trim())),
-              lang: config.lang || 'en'
-            }
-          ]
-        });
-      } catch {}
+    settings.forEach(([name, synonyms]) => {
+      attributes.availableModes[0].settings.push({
+        setting_name: name,
+        setting_values: [{ setting_synonym: [...new Set([...synonyms, name])], lang: config.lang || 'en' }]
+      });
     });
     return attributes;
   }
@@ -60,7 +54,7 @@ class DynamicModesDevice extends DefaultDevice {
     const members = this.getMembers(item);
     const state = {};
     if (config.mode && 'modesCurrentMode' in members) {
-      const modeNames = config.mode.split(',').map((s) => s.trim());
+      const modeNames = splitList(config.mode);
       state.currentModeSettings = {
         [modeNames[0]]: members.modesCurrentMode.state
       };

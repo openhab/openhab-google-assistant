@@ -83,6 +83,10 @@ describe('ColorAbsoluteTemperature Command', () => {
       const device = { customData: { deviceType: 'SpecialColorLight', colorUnit: 'mired' } };
       expect(Command.convertParamsToValue(params, {}, device)).toBe('500');
     });
+
+    test.each(['NULL', 'UNDEF'])('convertParamsToValue rejects a %s color', (state) => {
+      expect(() => Command.convertParamsToValue({ color: { temperature: 2000 } }, { state }, {})).toThrow('unknown');
+    });
   });
 
   test('getResponseStates', () => {

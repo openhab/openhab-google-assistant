@@ -109,7 +109,11 @@ describe('DynamicModesLight Device', () => {
     ).toBe(false);
   });
 
-  test('does not match with invalid modesSettings format', () => {
+  test.each([
+    ['setting_without_synonym', true],
+    ['NULL', false],
+    ['UNDEF', false]
+  ])('modesSettings state %s matches: %s', (state, expected) => {
     expect(
       Device.matchesDeviceType({
         type: 'Group',
@@ -124,7 +128,7 @@ describe('DynamicModesLight Device', () => {
         members: [
           {
             name: 'Settings',
-            state: 'invalid_format_without_equals',
+            state,
             type: 'String',
             metadata: {
               ga: {
@@ -134,7 +138,7 @@ describe('DynamicModesLight Device', () => {
           }
         ]
       })
-    ).toBe(false);
+    ).toBe(expected);
   });
 
   test('does not match different device type', () => {

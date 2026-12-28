@@ -1,4 +1,5 @@
 const DefaultDevice = require('./default.js');
+const { splitList } = require('../utilities.js');
 
 class Camera extends DefaultDevice {
   static get type() {
@@ -12,9 +13,7 @@ class Camera extends DefaultDevice {
   static getAttributes(item) {
     const config = this.getConfig(item);
     return {
-      cameraStreamSupportedProtocols: (config.protocols || 'hls,dash,smooth_stream,progressive_mp4')
-        .split(',')
-        .map((s) => s.trim()),
+      cameraStreamSupportedProtocols: splitList(config.protocols || 'hls,dash,smooth_stream,progressive_mp4'),
       cameraStreamNeedAuthToken: !!config.token,
       cameraStreamNeedDrmEncryption: false
     };

@@ -20,41 +20,24 @@ class OnOff extends DefaultCommand {
       if ('lightPower' in members) {
         return members.lightPower;
       }
-      if ('lightBrightness' in members) {
-        return members.lightBrightness;
-      }
-      throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'SpecialColorLight has no power or brightness member');
+      return this.requireMember(device, 'lightBrightness', 'SpecialColorLight has no power or brightness member');
     }
     if (deviceType === 'TV') {
-      if ('tvPower' in members) {
-        return members.tvPower;
-      }
-      throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'TV has no power member configured');
+      return this.requireMember(device, 'tvPower', 'TV has no power member configured');
     }
     if (['AirPurifier', 'Fan', 'Hood', 'ACUnit'].includes(deviceType) && this.getItemType(device) === 'Group') {
-      if ('fanPower' in members) {
-        return members.fanPower;
-      }
-      throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'Fan device has no power member configured');
+      return this.requireMember(device, 'fanPower', 'Fan device has no power member configured');
     }
     if (deviceType === 'Humidifier' && this.getItemType(device) === 'Group') {
-      if ('humidifierPower' in members) {
-        return members.humidifierPower;
-      }
-      throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'Humidifier has no power member configured');
+      return this.requireMember(device, 'humidifierPower', 'Humidifier has no power member configured');
     }
     if (deviceType === 'Oven') {
-      if ('ovenPower' in members) {
-        return members.ovenPower;
-      }
-      throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'Oven has no ovenPower member configured');
+      return this.requireMember(device, 'ovenPower', 'Oven has no ovenPower member configured');
     }
     if (deviceType === 'PressureCooker') {
-      if ('pressureCookerPower' in members) {
-        return members.pressureCookerPower;
-      }
-      throw new GoogleAssistantError(
-        ERROR_CODES.NOT_SUPPORTED,
+      return this.requireMember(
+        device,
+        'pressureCookerPower',
         'PressureCooker has no pressureCookerPower member configured'
       );
     }

@@ -1,4 +1,5 @@
 const DefaultDevice = require('./default.js');
+const { parseSynonymList } = require('../utilities.js');
 
 class Humidifier extends DefaultDevice {
   static get type() {
@@ -41,8 +42,8 @@ class Humidifier extends DefaultDevice {
     // HumiditySetting attributes - only for devices that can control humidity levels
     if (itemType === 'Dimmer' || itemType === 'Number' || 'humidifierHumiditySetpoint' in members) {
       attributes.humiditySetpointRange = {
-        minPercent: (config.humidityRange && parseInt(config.humidityRange.split(',')[0])) || 0,
-        maxPercent: (config.humidityRange && parseInt(config.humidityRange.split(',')[1])) || 100
+        minPercent: (config.humidityRange && parseInt(String(config.humidityRange).split(',')[0])) || 0,
+        maxPercent: (config.humidityRange && parseInt(String(config.humidityRange).split(',')[1])) || 100
       };
     }
 
@@ -54,24 +55,11 @@ class Humidifier extends DefaultDevice {
           speeds: [],
           ordered: config.ordered === true
         };
-        config.fanSpeeds.split(',').forEach((speedEntry) => {
-          try {
-            const [speedName, speedSynonyms] = speedEntry
-              .trim()
-              .split('=')
-              .map((s) => s.trim());
-            attributes.availableFanSpeeds.speeds.push({
-              speed_name: speedName,
-              speed_values: [
-                {
-                  speed_synonym: speedSynonyms.split(':').map((s) => s.trim()),
-                  lang: config.lang || 'en'
-                }
-              ]
-            });
-          } catch (error) {
-            //
-          }
+        parseSynonymList(config.fanSpeeds).forEach(([name, synonyms]) => {
+          attributes.availableFanSpeeds.speeds.push({
+            speed_name: name,
+            speed_values: [{ speed_synonym: synonyms, lang: config.lang || 'en' }]
+          });
         });
       }
     }

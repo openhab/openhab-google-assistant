@@ -18,6 +18,7 @@
  * @author Michael Krug - Rework
  *
  */
+const { describeError } = require('./utilities.js');
 const findDeviceType = require('./deviceMatcher').findDeviceType;
 const findCommandHandler = require('./commandMatcher').findCommandHandler;
 const { ERROR_CODES, GoogleAssistantError } = require('./googleErrorCodes');
@@ -50,8 +51,8 @@ class OpenHAB {
 
     this.setTokenFromHeader(headers);
 
-    const payload = await this.handleSync().catch(() => ({
-      errorCode: ERROR_CODES.ACTION_NOT_AVAILABLE,
+    const payload = await this.handleSync().catch((error) => ({
+      errorCode: error?.statusCode === 401 ? ERROR_CODES.AUTH_EXPIRED : ERROR_CODES.ACTION_NOT_AVAILABLE,
       status: 'ERROR',
       devices: []
     }));
@@ -69,7 +70,7 @@ class OpenHAB {
   async onQuery(body, headers) {
     const devices = body?.inputs?.[0]?.payload?.devices || [];
 
-    console.log(`openhabGoogleAssistant - onQuery - devices: ${JSON.stringify(devices)}`);
+    console.log(`openhabGoogleAssistant - onQuery - devices: ${devices.map((d) => d.id)}`);
 
     this.setTokenFromHeader(headers);
 
@@ -92,7 +93,12 @@ class OpenHAB {
   async onExecute(body, headers) {
     const commands = body?.inputs?.[0]?.payload?.commands || [];
 
-    console.log(`openhabGoogleAssistant - onExecute - commands: ${JSON.stringify(commands)}`);
+    // never log the raw request: it carries the configured and the spoken PIN
+    const summary = commands.map((c) => ({
+      devices: c.devices?.map((d) => d.id),
+      commands: c.execution?.map((e) => e.command)
+    }));
+    console.log(`openhabGoogleAssistant - onExecute - commands: ${JSON.stringify(summary)}`);
 
     this.setTokenFromHeader(headers);
 
@@ -114,13 +120,18 @@ class OpenHAB {
       items = items.filter((item) => item.metadata && item.metadata.ga);
       items.forEach((item) => {
         item.members = items.filter((member) => member.groupNames && member.groupNames.includes(item.name));
-        const DeviceType = findDeviceType(item);
-        if (DeviceType) {
-          console.log(
-            `openhabGoogleAssistant - handleSync - SYNC is adding: ${item.type}:${item.name}` +
-              ` with type: ${DeviceType.type}`
-          );
-          discoveredDevicesList.push(DeviceType.getMetadata(item));
+        // one broken item config must not hide all other devices
+        try {
+          const DeviceType = findDeviceType(item);
+          if (DeviceType) {
+            console.log(
+              `openhabGoogleAssistant - handleSync - SYNC is adding: ${item.type}:${item.name}` +
+                ` with type: ${DeviceType.type}`
+            );
+            discoveredDevicesList.push(DeviceType.getMetadata(item));
+          }
+        } catch (error) {
+          console.error(`openhabGoogleAssistant - handleSync - skipping ${item.name}: ${describeError(error)}`);
         }
       });
       return { devices: discoveredDevicesList };
@@ -143,10 +154,12 @@ class OpenHAB {
               `Device type not found for item: ${item.type} ${item.name}`
             );
           }
-          if (item.state === 'NULL' && !DeviceType.supportedMembers.length) {
+          // only a plain group takes its state from members, any other item has to know its own
+          const readsMembers = (item.groupType || item.type) === 'Group' && DeviceType.supportedMembers.length;
+          if (['NULL', 'UNDEF'].includes(item.state) && !readsMembers) {
             throw new GoogleAssistantError(
               ERROR_CODES.DEVICE_NOT_READY,
-              `Item state is NULL: ${item.type} ${item.name}`
+              `Item state is ${item.state}: ${item.type} ${item.name}`
             );
           }
           const states = DeviceType.getState(item);
@@ -159,9 +172,11 @@ class OpenHAB {
           };
         })
         .catch((error) => {
-          console.error(`openhabGoogleAssistant - handleQuery - getItem: ERROR ${JSON.stringify(error)}`);
+          console.error(`openhabGoogleAssistant - handleQuery - getItem: ERROR ${describeError(error)}`);
           let errorCode = error.errorCode || ERROR_CODES.DEVICE_OFFLINE;
-          if (error.statusCode === 404) {
+          if (error.statusCode === 401) {
+            errorCode = ERROR_CODES.AUTH_EXPIRED;
+          } else if (error.statusCode === 404) {
             errorCode = ERROR_CODES.DEVICE_NOT_FOUND;
           } else if (error.statusCode === 406) {
             errorCode = ERROR_CODES.DEVICE_NOT_READY;
@@ -186,48 +201,9 @@ class OpenHAB {
     const promises = [];
     commands.forEach((command) => {
       command.execution.forEach((execution) => {
-        // Special handling of ThermostatTemperatureSetRange that requires updating two values
-        if (execution.command === 'action.devices.commands.ThermostatTemperatureSetRange') {
-          const SetHigh = findCommandHandler(
-            'action.devices.commands.ThermostatTemperatureSetpointHigh',
-            execution.params
-          );
-          const SetLow = findCommandHandler(
-            'action.devices.commands.ThermostatTemperatureSetpointLow',
-            execution.params
-          );
-          if (SetHigh && SetLow) {
-            promises.push(
-              SetHigh.execute(this._apiHandler, command.devices, execution.params, execution.challenge)
-                .then((highResponses) => {
-                  if (highResponses.some((r) => r.status !== 'SUCCESS')) return highResponses;
-                  return SetLow.execute(this._apiHandler, command.devices, execution.params, execution.challenge);
-                })
-                .catch((error) => {
-                  if (error.challengeNeeded) {
-                    return {
-                      ids: command.devices.map((device) => device.id),
-                      status: 'ERROR',
-                      errorCode: ERROR_CODES.CHALLENGE_NEEDED,
-                      challengeNeeded: error.challengeNeeded
-                    };
-                  }
-                  return {
-                    ids: command.devices.map((device) => device.id),
-                    status: 'ERROR',
-                    errorCode: error.errorCode || ERROR_CODES.DEVICE_OFFLINE,
-                    ...(error.debugString && { debugString: error.debugString })
-                  };
-                })
-            );
-            return;
-          }
-        }
         const CommandHandler = findCommandHandler(execution.command, execution.params);
         if (!CommandHandler) {
-          console.error(
-            `openhabGoogleAssistant - handleExecute - functionNotSupported: ERROR ${JSON.stringify(execution)}`
-          );
+          console.error(`openhabGoogleAssistant - handleExecute - functionNotSupported: ERROR ${execution.command}`);
           promises.push(
             Promise.resolve({
               ids: command.devices.map((device) => device.id),

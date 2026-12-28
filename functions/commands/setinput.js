@@ -1,5 +1,4 @@
 const DefaultCommand = require('./default.js');
-const { ERROR_CODES, GoogleAssistantError } = require('../googleErrorCodes.js');
 
 class SetInput extends DefaultCommand {
   static get type() {
@@ -11,11 +10,7 @@ class SetInput extends DefaultCommand {
   }
 
   static getItemName(device) {
-    const members = this.getMembers(device);
-    if ('tvInput' in members) {
-      return members.tvInput;
-    }
-    throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'TV has no tvInput member configured');
+    return this.requireMember(device, 'tvInput', 'TV has no tvInput member configured');
   }
 
   static convertParamsToValue(params) {

@@ -18,7 +18,46 @@
  *
  */
 
+/**
+ * @param {*} value comma separated setting, not necessarily a string
+ * @returns {string[]} trimmed, non-empty entries
+ */
+const splitList = (value) =>
+  String(value ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
 module.exports = {
+  splitList,
+  /**
+   * Parses "name=synonym:synonym,..." settings. Synonyms are optional, the name is used then.
+   * @param {string} list
+   * @returns {Array<[string, string[]]>}
+   */
+  parseSynonymList: (list) =>
+    splitList(list)
+      .map((entry) => {
+        const [name, synonyms = ''] = entry.split('=').map((s) => s.trim());
+        const names = synonyms
+          .split(':')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        return [name, names.length ? names : [name]];
+      })
+      .filter(([name]) => name),
+  /**
+   * Allowlist only: messages, headers and whole objects may carry tokens and are never logged.
+   * @param {object} error
+   * @returns {string}
+   */
+  describeError: (error) =>
+    JSON.stringify({
+      name: error?.name,
+      errorCode: error?.errorCode,
+      statusCode: error?.statusCode,
+      code: error?.code ?? error?.cause?.code
+    }),
   /**
    * @param {number} value temperature in Fahrenheit
    * @returns {number} temperature value converted to Celsius

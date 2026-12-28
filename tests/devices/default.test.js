@@ -100,4 +100,20 @@ describe('Default Device', () => {
     });
     expect(metadata.name.name).toBe('DefaultDevice');
   });
+
+  test.each([
+    [{ pinNeeded: 1234 }, '1234'],
+    [{ tfaPin: 0 }, '0']
+  ])('is kept as a string: %j', (config, expected) => {
+    const metadata = Device.getMetadata({ name: 'Lock', metadata: { ga: { config } } });
+    expect(metadata.customData.pinNeeded).toBe(expected);
+  });
+
+  test.each([
+    ['true', true],
+    ['false', undefined]
+  ])('quoted inverted="%s" is read like the unquoted value', (inverted, expected) => {
+    const metadata = Device.getMetadata({ name: 'Item', metadata: { ga: { config: { inverted } } } });
+    expect(metadata.customData.inverted).toBe(expected);
+  });
 });

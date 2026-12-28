@@ -12,12 +12,9 @@ class BrightnessAbsolute extends DefaultCommand {
 
   static getItemName(device) {
     if (this.getDeviceType(device) === 'SpecialColorLight') {
-      const members = this.getMembers(device);
-      if ('lightBrightness' in members) {
-        return members.lightBrightness;
-      }
-      throw new GoogleAssistantError(
-        ERROR_CODES.NOT_SUPPORTED,
+      return this.requireMember(
+        device,
+        'lightBrightness',
         'SpecialColorLight has no lightBrightness member configured'
       );
     }
