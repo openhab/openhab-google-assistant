@@ -24,10 +24,10 @@ If you have any issues, questions or an idea for additional features, please tak
 ## Latest Changes
 
 ::: tip State of this document
-This documentation refers to release [v5.2.0](https://github.com/openhab/openhab-google-assistant/releases/tag/v5.2.0) of [openHAB Google Assistant](https://github.com/openhab/openhab-google-assistant) published on 2026-08-31
+This documentation refers to release [v5.3.0](https://github.com/openhab/openhab-google-assistant/releases/tag/v5.3.0) of [openHAB Google Assistant](https://github.com/openhab/openhab-google-assistant) published on 2026-12-29
 :::
 
-### Unreleased
+### v5.3.0
 
 - Added [`Oven`](#oven) support (`OnOff`, `StartStop`, `TemperatureControl`)
 - Added [`PressureCooker`](#pressurecooker) support (`OnOff`, `StartStop`)
@@ -39,6 +39,8 @@ This documentation refers to release [v5.2.0](https://github.com/openhab/openhab
 - Unknown item states (`NULL`, `UNDEF`) and expired logins are reported as such
 - `inverted="true"` in quotes now works, unmute without a `tvMute` item is reported as not supported
 - `waitForStateChange` is capped at 10 seconds
+- Fixed command validation and state checks for thermostat setpoints, rotation, fan speed and chargers with an invalid capacity
+- Self-hosting on AWS Lambda is no longer supported
 
 ### v5.2.0
 
