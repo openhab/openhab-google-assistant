@@ -228,6 +228,28 @@ class DefaultCommand {
   }
 
   /**
+   * @param {object} device
+   * @param {object} error
+   */
+  static getErrorResponse(device, error) {
+    return {
+      ids: [device.id],
+      status: 'ERROR',
+      errorCode:
+        typeof error.errorCode === 'string'
+          ? error.errorCode
+          : error.statusCode === 401
+            ? ERROR_CODES.AUTH_EXPIRED
+            : error.statusCode === 404
+              ? ERROR_CODES.DEVICE_NOT_FOUND
+              : error.statusCode === 400
+                ? ERROR_CODES.NOT_SUPPORTED
+                : ERROR_CODES.DEVICE_OFFLINE,
+      ...(error.debugString && { debugString: error.debugString })
+    };
+  }
+
+  /**
    * @param {object} apiHandler
    * @param {array} devices
    * @param {object} params
@@ -298,21 +320,7 @@ class DefaultCommand {
         })
         .catch((error) => {
           console.error(`openhabGoogleAssistant - ${this.type}: ERROR ${describeError(error)}`);
-          commandsResponse.push({
-            ids: [device.id],
-            status: 'ERROR',
-            errorCode:
-              typeof error.errorCode === 'string'
-                ? error.errorCode
-                : error.statusCode === 401
-                  ? ERROR_CODES.AUTH_EXPIRED
-                  : error.statusCode === 404
-                    ? ERROR_CODES.DEVICE_NOT_FOUND
-                    : error.statusCode === 400
-                      ? ERROR_CODES.NOT_SUPPORTED
-                      : ERROR_CODES.DEVICE_OFFLINE,
-            ...(error.debugString && { debugString: error.debugString })
-          });
+          commandsResponse.push(this.getErrorResponse(device, error));
         });
     });
     return Promise.all(promises).then(() => commandsResponse);

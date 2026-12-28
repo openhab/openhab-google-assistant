@@ -64,3 +64,13 @@ describe('device settings', () => {
     });
   });
 });
+
+const DynamicModes = DEVICE_REGISTRY.find((Device) => Device.name === 'DynamicModesLight');
+
+test.each(['', '   ', ',,'])('dynamic modes settings "%s" do not advertise a modes device', (state) => {
+  const device = item({ mode: 'preset' }, [
+    { name: 'Settings', type: 'String', state, metadata: { ga: { value: 'modesSettings' } } }
+  ]);
+
+  expect(DynamicModes.getAttributes(device)).toStrictEqual({});
+});

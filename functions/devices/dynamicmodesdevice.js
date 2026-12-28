@@ -20,6 +20,10 @@ class DynamicModesDevice extends DefaultDevice {
     if (!config.mode || !('modesSettings' in members) || ['NULL', 'UNDEF'].includes(members.modesSettings.state)) {
       return {};
     }
+    const settings = parseSynonymList(members.modesSettings.state);
+    if (!settings.length) {
+      return {};
+    }
     const modeNames = splitList(config.mode);
     const attributes = {
       availableModes: [
@@ -36,7 +40,7 @@ class DynamicModesDevice extends DefaultDevice {
         }
       ]
     };
-    parseSynonymList(members.modesSettings.state).forEach(([name, synonyms]) => {
+    settings.forEach(([name, synonyms]) => {
       attributes.availableModes[0].settings.push({
         setting_name: name,
         setting_values: [{ setting_synonym: [...new Set([...synonyms, name])], lang: config.lang || 'en' }]

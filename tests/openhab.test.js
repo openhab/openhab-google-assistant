@@ -570,6 +570,22 @@ describe('OpenHAB', () => {
       expect(result.devices.Item.errorCode).toBe('deviceNotReady');
       jest.restoreAllMocks();
     });
+
+    test.each([
+      ['FAN', 'Dimmer'],
+      ['HUMIDIFIER', 'Number'],
+      ['BLINDS', 'Rollershutter']
+    ])('handleQuery reports an UNDEF single item %s as not ready', async (value, type) => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const openHAB = new OpenHAB({
+        getItem: () => Promise.resolve({ name: 'Item', type, state: 'UNDEF', metadata: { ga: { value } } })
+      });
+
+      const result = await openHAB.handleQuery([{ id: 'Item' }]);
+
+      expect(result.devices.Item.errorCode).toBe('deviceNotReady');
+      jest.restoreAllMocks();
+    });
   });
 
   describe('onExecute', () => {
@@ -835,7 +851,7 @@ describe('OpenHAB', () => {
         }
       ];
       const result = await openHAB.handleExecute(commands);
-      expect(getItemMock).toHaveBeenCalledTimes(2);
+      expect(getItemMock).toHaveBeenCalledTimes(3);
       expect(sendCommandMock).toHaveBeenCalledTimes(2);
       expect(result).toStrictEqual({
         commands: [
@@ -950,10 +966,39 @@ describe('OpenHAB', () => {
       expect(result.commands.map((response) => response.status)).toStrictEqual([status]);
     });
 
+    test('handleExecute reports an expired login', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const openHAB = new OpenHAB({ sendCommand: () => Promise.reject({ statusCode: 401 }) });
+
+      const result = await openHAB.handleExecute([
+        { devices: [{ id: 'Item' }], execution: [{ command: 'action.devices.commands.OnOff', params: { on: true } }] }
+      ]);
+
+      expect(result.commands[0].errorCode).toBe('authExpired');
+      jest.restoreAllMocks();
+    });
+
     test.each([
-      ['down', 18, 20],
-      ['up', 26, 28]
-    ])('ThermostatTemperatureSetRange moves the whole range %s', async (_, low, high) => {
+      [
+        'moving the range down writes the low value first',
+        18,
+        20,
+        [
+          ['Low', '18'],
+          ['High', '20']
+        ]
+      ],
+      [
+        'moving the range up writes the high value first',
+        26,
+        28,
+        [
+          ['High', '28'],
+          ['Low', '26']
+        ]
+      ],
+      ['an out of range value writes nothing', 18, 25, []]
+    ])('ThermostatTemperatureSetRange: %s', async (_, low, high, sent) => {
       const member = (name, ga, state) => ({ name, type: 'Number', state, metadata: { ga: { value: ga } } });
       const sendCommand = jest.fn().mockResolvedValue();
       const openHAB = new OpenHAB({
@@ -962,7 +1007,12 @@ describe('OpenHAB', () => {
           Promise.resolve({
             name: 'Thermostat',
             type: 'Group',
-            metadata: { ga: { value: 'THERMOSTAT' } },
+            metadata: {
+              ga: {
+                value: 'THERMOSTAT',
+                config: { thermostatTemperatureRange: low === 18 && high === 25 ? '20,30' : '10,30' }
+              }
+            },
             members: [
               member('High', 'thermostatTemperatureSetpointHigh', '24'),
               member('Low', 'thermostatTemperatureSetpointLow', '22')
@@ -983,22 +1033,7 @@ describe('OpenHAB', () => {
         }
       ]);
 
-      expect(sendCommand.mock.calls).toStrictEqual([
-        ['High', String(high)],
-        ['Low', String(low)]
-      ]);
-    });
-
-    test('handleExecute reports an expired login', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => {});
-      const openHAB = new OpenHAB({ sendCommand: () => Promise.reject({ statusCode: 401 }) });
-
-      const result = await openHAB.handleExecute([
-        { devices: [{ id: 'Item' }], execution: [{ command: 'action.devices.commands.OnOff', params: { on: true } }] }
-      ]);
-
-      expect(result.commands[0].errorCode).toBe('authExpired');
-      jest.restoreAllMocks();
+      expect(sendCommand.mock.calls).toStrictEqual(sent);
     });
   });
 });

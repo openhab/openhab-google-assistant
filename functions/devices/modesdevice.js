@@ -15,6 +15,10 @@ class ModesDevice extends DefaultDevice {
     if (!config.mode || !config.settings) {
       return {};
     }
+    const settings = parseSynonymList(config.settings);
+    if (!settings.length) {
+      return {};
+    }
     const modeNames = splitList(config.mode);
     const attributes = {
       availableModes: [
@@ -31,7 +35,7 @@ class ModesDevice extends DefaultDevice {
         }
       ]
     };
-    parseSynonymList(config.settings).forEach(([name, synonyms]) => {
+    settings.forEach(([name, synonyms]) => {
       attributes.availableModes[0].settings.push({
         setting_name: name,
         setting_values: [{ setting_synonym: [...new Set([...synonyms, name])], lang: config.lang || 'en' }]

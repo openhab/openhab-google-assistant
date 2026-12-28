@@ -19,6 +19,7 @@
  *
  */
 const { describeError } = require('./utilities.js');
+const Thermostat = require('./devices/thermostat.js');
 const findDeviceType = require('./deviceMatcher').findDeviceType;
 const findCommandHandler = require('./commandMatcher').findCommandHandler;
 const { ERROR_CODES, GoogleAssistantError } = require('./googleErrorCodes');
@@ -154,7 +155,9 @@ class OpenHAB {
               `Device type not found for item: ${item.type} ${item.name}`
             );
           }
-          if (['NULL', 'UNDEF'].includes(item.state) && !DeviceType.supportedMembers.length) {
+          // only a plain group takes its state from members, any other item has to know its own
+          const readsMembers = (item.groupType || item.type) === 'Group' && DeviceType.supportedMembers.length;
+          if (['NULL', 'UNDEF'].includes(item.state) && !readsMembers) {
             throw new GoogleAssistantError(
               ERROR_CODES.DEVICE_NOT_READY,
               `Item state is ${item.state}: ${item.type} ${item.name}`
@@ -216,11 +219,28 @@ class OpenHAB {
                 handler.execute(this._apiHandler, [device], execution.params, execution.challenge);
               const unchanged = (responses) => responses[0].errorCode === ERROR_CODES.ALREADY_IN_STATE;
 
+              const challenge = SetHigh.handleAuthPin(device, execution.challenge, execution.params);
+              if (challenge) return [challenge];
+
+              let writeOrder;
+              try {
+                // validate both values before writing either, so a rejected range changes nothing
+                const item = await this._apiHandler.getItem(device.id);
+                SetHigh.getResponseStates(execution.params, item);
+                SetLow.getResponseStates(execution.params, item);
+                // moving the range below the current one has to start with the low value, or the two would cross
+                const currentLow = Thermostat.getState(item).thermostatTemperatureSetpointLow;
+                const movesBelow = execution.params.thermostatTemperatureSetpointHigh <= currentLow;
+                writeOrder = movesBelow ? [SetLow, SetHigh] : [SetHigh, SetLow];
+              } catch (error) {
+                return [SetHigh.getErrorResponse(device, error)];
+              }
+
               // with checkState, one value being set already must not stop the other one
-              const high = await run(SetHigh);
-              if (high[0].status !== 'SUCCESS' && !unchanged(high)) return high;
-              const low = await run(SetLow);
-              return unchanged(low) && high[0].status === 'SUCCESS' ? high : low;
+              const first = await run(writeOrder[0]);
+              if (first[0].status !== 'SUCCESS' && !unchanged(first)) return first;
+              const second = await run(writeOrder[1]);
+              return unchanged(second) && first[0].status === 'SUCCESS' ? first : second;
             };
             promises.push(
               Promise.all(command.devices.map(setRange))
