@@ -25,12 +25,9 @@ class SetHumidity extends DefaultCommand {
     const itemType = this.getItemType(device);
 
     if (deviceType === 'Humidifier' && itemType === 'Group') {
-      const members = this.getMembers(device);
-      if ('humidifierHumiditySetpoint' in members) {
-        return members.humidifierHumiditySetpoint;
-      }
-      throw new GoogleAssistantError(
-        ERROR_CODES.NOT_SUPPORTED,
+      return this.requireMember(
+        device,
+        'humidifierHumiditySetpoint',
         'Humidifier has no humidifierHumiditySetpoint member configured'
       );
     }

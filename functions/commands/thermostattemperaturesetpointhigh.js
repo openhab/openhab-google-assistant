@@ -19,12 +19,9 @@ class ThermostatTemperatureSetpointHigh extends DefaultCommand {
   }
 
   static getItemName(device) {
-    const members = this.getMembers(device);
-    if ('thermostatTemperatureSetpointHigh' in members) {
-      return members.thermostatTemperatureSetpointHigh;
-    }
-    throw new GoogleAssistantError(
-      ERROR_CODES.NOT_SUPPORTED,
+    return this.requireMember(
+      device,
+      'thermostatTemperatureSetpointHigh',
       'Thermostat has no thermostatTemperatureSetpointHigh member configured'
     );
   }

@@ -16,21 +16,10 @@ class SetFanSpeed extends DefaultCommand {
   static getItemName(device) {
     const deviceType = this.getDeviceType(device);
     if (['AirPurifier', 'Fan', 'Hood', 'ACUnit'].includes(deviceType) && this.getItemType(device) === 'Group') {
-      const members = this.getMembers(device);
-      if ('fanSpeed' in members) {
-        return members.fanSpeed;
-      }
-      throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'Device has no fanSpeed member configured');
+      return this.requireMember(device, 'fanSpeed', 'Device has no fanSpeed member configured');
     }
     if (deviceType === 'Humidifier' && this.getItemType(device) === 'Group') {
-      const members = this.getMembers(device);
-      if ('humidifierFanSpeed' in members) {
-        return members.humidifierFanSpeed;
-      }
-      throw new GoogleAssistantError(
-        ERROR_CODES.NOT_SUPPORTED,
-        'Humidifier has no humidifierFanSpeed member configured'
-      );
+      return this.requireMember(device, 'humidifierFanSpeed', 'Humidifier has no humidifierFanSpeed member configured');
     }
     return device.id;
   }

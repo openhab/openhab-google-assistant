@@ -19,11 +19,7 @@ class AppSelect extends DefaultCommand {
   }
 
   static getItemName(device) {
-    const members = this.getMembers(device);
-    if ('tvApplication' in members) {
-      return members.tvApplication;
-    }
-    throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'TV has no tvApplication member configured');
+    return this.requireMember(device, 'tvApplication', 'TV has no tvApplication member configured');
   }
 
   static convertParamsToValue(params, item) {

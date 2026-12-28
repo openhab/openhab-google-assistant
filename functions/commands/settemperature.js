@@ -17,11 +17,7 @@ class SetTemperature extends DefaultCommand {
   }
 
   static getItemName(device) {
-    const members = this.getMembers(device);
-    if ('ovenTemperatureTarget' in members) {
-      return members.ovenTemperatureTarget;
-    }
-    throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'Oven has no ovenTemperatureTarget member configured');
+    return this.requireMember(device, 'ovenTemperatureTarget', 'Oven has no ovenTemperatureTarget member configured');
   }
 
   static convertParamsToValue(params, item) {

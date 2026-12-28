@@ -20,11 +20,7 @@ class SelectChannel extends DefaultCommand {
   }
 
   static getItemName(device) {
-    const members = this.getMembers(device);
-    if ('tvChannel' in members) {
-      return members.tvChannel;
-    }
-    throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'TV has no tvChannel member configured');
+    return this.requireMember(device, 'tvChannel', 'TV has no tvChannel member configured');
   }
 
   static convertParamsToValue(params, item) {

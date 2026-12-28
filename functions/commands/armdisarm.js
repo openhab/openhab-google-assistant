@@ -24,17 +24,18 @@ class ArmDisarm extends DefaultCommand {
 
   static getItemName(device, params) {
     if (this.getDeviceType(device) === 'SecuritySystem') {
-      const members = this.getMembers(device);
       if (params.armLevel) {
-        if (SecuritySystem.armLevelMemberName in members) {
-          return members[SecuritySystem.armLevelMemberName];
-        }
-        throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'SecuritySystem has no armLevel member configured');
+        return this.requireMember(
+          device,
+          SecuritySystem.armLevelMemberName,
+          'SecuritySystem has no armLevel member configured'
+        );
       }
-      if (SecuritySystem.armedMemberName in members) {
-        return members[SecuritySystem.armedMemberName];
-      }
-      throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'SecuritySystem has no armed member configured');
+      return this.requireMember(
+        device,
+        SecuritySystem.armedMemberName,
+        'SecuritySystem has no armed member configured'
+      );
     }
     return device.id;
   }

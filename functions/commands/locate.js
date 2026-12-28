@@ -1,5 +1,4 @@
 const DefaultCommand = require('./default.js');
-const { ERROR_CODES, GoogleAssistantError } = require('../googleErrorCodes.js');
 
 class Locate extends DefaultCommand {
   static get type() {
@@ -12,11 +11,7 @@ class Locate extends DefaultCommand {
 
   static getItemName(device) {
     if (this.getDeviceType(device) === 'Vacuum') {
-      const members = this.getMembers(device);
-      if ('vacuumLocate' in members) {
-        return members.vacuumLocate;
-      }
-      throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'Vacuum has no vacuumLocate member configured');
+      return this.requireMember(device, 'vacuumLocate', 'Vacuum has no vacuumLocate member configured');
     }
     return device.id;
   }

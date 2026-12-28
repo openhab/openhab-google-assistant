@@ -115,6 +115,20 @@ class DefaultCommand {
 
   /**
    * @param {object} device
+   * @param {string} name member the command needs
+   * @param {string} message error text if it is not configured
+   * @returns {string} item name of the member
+   */
+  static requireMember(device, name, message) {
+    const members = this.getMembers(device);
+    if (name in members) {
+      return members[name];
+    }
+    throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, message);
+  }
+
+  /**
+   * @param {object} device
    */
   static isInverted(device) {
     return !!device.customData?.inverted;

@@ -27,36 +27,22 @@ class StartStop extends DefaultCommand {
 
   static getItemName(device) {
     if (this.getDeviceType(device) === 'Vacuum') {
-      const members = this.getMembers(device);
-      if ('vacuumPower' in members) {
-        return members.vacuumPower;
-      }
-      throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'Vacuum has no vacuumPower member configured');
+      return this.requireMember(device, 'vacuumPower', 'Vacuum has no vacuumPower member configured');
     }
     if (['Washer', 'Dishwasher'].includes(this.getDeviceType(device))) {
-      const members = this.getMembers(device);
-      if ('washerPower' in members) {
-        return members.washerPower;
-      }
-      throw new GoogleAssistantError(
-        ERROR_CODES.NOT_SUPPORTED,
+      return this.requireMember(
+        device,
+        'washerPower',
         `${this.getDeviceType(device)} has no washerPower member configured`
       );
     }
     if (this.getDeviceType(device) === 'Oven') {
-      const members = this.getMembers(device);
-      if ('ovenRunning' in members) {
-        return members.ovenRunning;
-      }
-      throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'Oven has no ovenRunning member configured');
+      return this.requireMember(device, 'ovenRunning', 'Oven has no ovenRunning member configured');
     }
     if (this.getDeviceType(device) === 'PressureCooker') {
-      const members = this.getMembers(device);
-      if ('pressureCookerRunning' in members) {
-        return members.pressureCookerRunning;
-      }
-      throw new GoogleAssistantError(
-        ERROR_CODES.NOT_SUPPORTED,
+      return this.requireMember(
+        device,
+        'pressureCookerRunning',
         'PressureCooker has no pressureCookerRunning member configured'
       );
     }

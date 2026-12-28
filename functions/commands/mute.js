@@ -16,10 +16,7 @@ class Mute extends DefaultCommand {
       if ('tvMute' in members) {
         return members.tvMute;
       }
-      if ('tvVolume' in members) {
-        return members.tvVolume;
-      }
-      throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'TV has no tvMute or tvVolume member configured');
+      return this.requireMember(device, 'tvVolume', 'TV has no tvMute or tvVolume member configured');
     }
     return device.id;
   }

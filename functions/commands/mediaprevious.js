@@ -1,5 +1,4 @@
 const DefaultCommand = require('./default.js');
-const { ERROR_CODES, GoogleAssistantError } = require('../googleErrorCodes.js');
 
 class MediaPrevious extends DefaultCommand {
   static get type() {
@@ -7,11 +6,7 @@ class MediaPrevious extends DefaultCommand {
   }
 
   static getItemName(device) {
-    const members = this.getMembers(device);
-    if ('tvTransport' in members) {
-      return members.tvTransport;
-    }
-    throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'TV has no tvTransport member configured');
+    return this.requireMember(device, 'tvTransport', 'TV has no tvTransport member configured');
   }
 
   static convertParamsToValue() {

@@ -12,11 +12,7 @@ class Dock extends DefaultCommand {
 
   static getItemName(device) {
     if (this.getDeviceType(device) === 'Vacuum') {
-      const members = this.getMembers(device);
-      if ('vacuumDock' in members) {
-        return members.vacuumDock;
-      }
-      throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'Vacuum has no vacuumDock member configured');
+      return this.requireMember(device, 'vacuumDock', 'Vacuum has no vacuumDock member configured');
     }
     return device.id;
   }

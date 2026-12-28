@@ -22,12 +22,9 @@ class ColorAbsoluteTemperature extends DefaultCommand {
 
   static getItemName(device) {
     if (this.getDeviceType(device) === 'SpecialColorLight') {
-      const members = this.getMembers(device);
-      if ('lightColorTemperature' in members) {
-        return members.lightColorTemperature;
-      }
-      throw new GoogleAssistantError(
-        ERROR_CODES.NOT_SUPPORTED,
+      return this.requireMember(
+        device,
+        'lightColorTemperature',
         'SpecialColorLight has no lightColorTemperature member configured'
       );
     }

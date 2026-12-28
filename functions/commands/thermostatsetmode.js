@@ -16,11 +16,7 @@ class ThermostatSetMode extends DefaultCommand {
   }
 
   static getItemName(device) {
-    const members = this.getMembers(device);
-    if ('thermostatMode' in members) {
-      return members.thermostatMode;
-    }
-    throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'Thermostat has no thermostatMode member configured');
+    return this.requireMember(device, 'thermostatMode', 'Thermostat has no thermostatMode member configured');
   }
 
   static convertParamsToValue(params, item) {

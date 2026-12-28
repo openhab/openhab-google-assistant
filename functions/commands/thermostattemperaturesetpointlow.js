@@ -17,12 +17,9 @@ class ThermostatTemperatureSetpointLow extends DefaultCommand {
   }
 
   static getItemName(device) {
-    const members = this.getMembers(device);
-    if ('thermostatTemperatureSetpointLow' in members) {
-      return members.thermostatTemperatureSetpointLow;
-    }
-    throw new GoogleAssistantError(
-      ERROR_CODES.NOT_SUPPORTED,
+    return this.requireMember(
+      device,
+      'thermostatTemperatureSetpointLow',
       'Thermostat has no thermostatTemperatureSetpointLow member configured'
     );
   }
