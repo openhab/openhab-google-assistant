@@ -98,8 +98,10 @@ class DefaultDevice {
     if (!!config.ackNeeded === true || !!config.tfaAck === true) {
       metadata.customData.ackNeeded = true;
     }
-    if (typeof config.pinNeeded === 'string' || typeof config.tfaPin === 'string') {
-      metadata.customData.pinNeeded = config.pinNeeded || config.tfaPin;
+    // unquoted PINs in .items files arrive as numbers; Google sends the spoken PIN as a string
+    const pin = [config.pinNeeded, config.tfaPin].find((value) => value || value === 0);
+    if (pin !== undefined) {
+      metadata.customData.pinNeeded = String(pin);
       if (config.pinOnDisarmOnly === true) {
         metadata.customData.pinOnDisarmOnly = true;
       }

@@ -100,4 +100,12 @@ describe('Default Device', () => {
     });
     expect(metadata.name.name).toBe('DefaultDevice');
   });
+
+  test.each([
+    [{ pinNeeded: 1234 }, '1234'],
+    [{ tfaPin: 0 }, '0']
+  ])('is kept as a string: %j', (config, expected) => {
+    const metadata = Device.getMetadata({ name: 'Lock', metadata: { ga: { config } } });
+    expect(metadata.customData.pinNeeded).toBe(expected);
+  });
 });

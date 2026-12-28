@@ -69,7 +69,7 @@ class OpenHAB {
   async onQuery(body, headers) {
     const devices = body?.inputs?.[0]?.payload?.devices || [];
 
-    console.log(`openhabGoogleAssistant - onQuery - devices: ${JSON.stringify(devices)}`);
+    console.log(`openhabGoogleAssistant - onQuery - devices: ${devices.map((d) => d.id)}`);
 
     this.setTokenFromHeader(headers);
 
@@ -92,7 +92,12 @@ class OpenHAB {
   async onExecute(body, headers) {
     const commands = body?.inputs?.[0]?.payload?.commands || [];
 
-    console.log(`openhabGoogleAssistant - onExecute - commands: ${JSON.stringify(commands)}`);
+    // never log the raw request: it carries the configured and the spoken PIN
+    const summary = commands.map((c) => ({
+      devices: c.devices?.map((d) => d.id),
+      commands: c.execution?.map((e) => e.command)
+    }));
+    console.log(`openhabGoogleAssistant - onExecute - commands: ${JSON.stringify(summary)}`);
 
     this.setTokenFromHeader(headers);
 
@@ -114,13 +119,18 @@ class OpenHAB {
       items = items.filter((item) => item.metadata && item.metadata.ga);
       items.forEach((item) => {
         item.members = items.filter((member) => member.groupNames && member.groupNames.includes(item.name));
-        const DeviceType = findDeviceType(item);
-        if (DeviceType) {
-          console.log(
-            `openhabGoogleAssistant - handleSync - SYNC is adding: ${item.type}:${item.name}` +
-              ` with type: ${DeviceType.type}`
-          );
-          discoveredDevicesList.push(DeviceType.getMetadata(item));
+        // one broken item config must not hide all other devices
+        try {
+          const DeviceType = findDeviceType(item);
+          if (DeviceType) {
+            console.log(
+              `openhabGoogleAssistant - handleSync - SYNC is adding: ${item.type}:${item.name}` +
+                ` with type: ${DeviceType.type}`
+            );
+            discoveredDevicesList.push(DeviceType.getMetadata(item));
+          }
+        } catch (error) {
+          console.error(`openhabGoogleAssistant - handleSync - skipping ${item.name}:`, error);
         }
       });
       return { devices: discoveredDevicesList };
@@ -197,12 +207,21 @@ class OpenHAB {
             execution.params
           );
           if (SetHigh && SetLow) {
+            // per device, so that one failing thermostat does not hold back the others
+            const setRange = async (device) => {
+              const run = (handler) =>
+                handler.execute(this._apiHandler, [device], execution.params, execution.challenge);
+              const unchanged = (responses) => responses[0].errorCode === ERROR_CODES.ALREADY_IN_STATE;
+
+              // with checkState, one value being set already must not stop the other one
+              const high = await run(SetHigh);
+              if (high[0].status !== 'SUCCESS' && !unchanged(high)) return high;
+              const low = await run(SetLow);
+              return unchanged(low) && high[0].status === 'SUCCESS' ? high : low;
+            };
             promises.push(
-              SetHigh.execute(this._apiHandler, command.devices, execution.params, execution.challenge)
-                .then((highResponses) => {
-                  if (highResponses.some((r) => r.status !== 'SUCCESS')) return highResponses;
-                  return SetLow.execute(this._apiHandler, command.devices, execution.params, execution.challenge);
-                })
+              Promise.all(command.devices.map(setRange))
+                .then((responses) => responses.flat())
                 .catch((error) => {
                   if (error.challengeNeeded) {
                     return {
@@ -225,9 +244,7 @@ class OpenHAB {
         }
         const CommandHandler = findCommandHandler(execution.command, execution.params);
         if (!CommandHandler) {
-          console.error(
-            `openhabGoogleAssistant - handleExecute - functionNotSupported: ERROR ${JSON.stringify(execution)}`
-          );
+          console.error(`openhabGoogleAssistant - handleExecute - functionNotSupported: ERROR ${execution.command}`);
           promises.push(
             Promise.resolve({
               ids: command.devices.map((device) => device.id),

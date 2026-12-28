@@ -38,7 +38,8 @@ class ThermostatTemperatureSetpointLow extends DefaultCommand {
   static getResponseStates(params, item) {
     const states = Thermostat.getState(item);
     const newLow = params.thermostatTemperatureSetpointLow;
-    const currentHigh = states.thermostatTemperatureSetpointHigh;
+    // SetRange carries both values: compare with the requested one, not the old state
+    const currentHigh = params.thermostatTemperatureSetpointHigh ?? states.thermostatTemperatureSetpointHigh;
     if (typeof currentHigh === 'number' && !isNaN(currentHigh)) {
       if (newLow >= currentHigh) {
         throw new GoogleAssistantError(
