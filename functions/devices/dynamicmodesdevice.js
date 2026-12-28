@@ -1,4 +1,5 @@
 const DefaultDevice = require('./default.js');
+const { parseSynonymList } = require('../utilities.js');
 
 class DynamicModesDevice extends DefaultDevice {
   static getTraits() {
@@ -35,22 +36,11 @@ class DynamicModesDevice extends DefaultDevice {
         }
       ]
     };
-    members.modesSettings.state.split(',').forEach((setting) => {
-      try {
-        const [settingName, settingSynonyms] = setting
-          .trim()
-          .split('=')
-          .map((s) => s.trim());
-        attributes.availableModes[0].settings.push({
-          setting_name: settingName,
-          setting_values: [
-            {
-              setting_synonym: [settingName].concat(settingSynonyms.split(':').map((s) => s.trim())),
-              lang: config.lang || 'en'
-            }
-          ]
-        });
-      } catch {}
+    parseSynonymList(members.modesSettings.state).forEach(([name, synonyms]) => {
+      attributes.availableModes[0].settings.push({
+        setting_name: name,
+        setting_values: [{ setting_synonym: [name, ...synonyms], lang: config.lang || 'en' }]
+      });
     });
     return attributes;
   }

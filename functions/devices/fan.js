@@ -1,4 +1,5 @@
 const DefaultDevice = require('./default.js');
+const { parseSynonymList } = require('../utilities.js');
 
 class Fan extends DefaultDevice {
   static get type() {
@@ -34,24 +35,11 @@ class Fan extends DefaultDevice {
         speeds: [],
         ordered: config.ordered === true
       };
-      config.fanSpeeds.split(',').forEach((speedEntry) => {
-        try {
-          const [speedName, speedSynonyms] = speedEntry
-            .trim()
-            .split('=')
-            .map((s) => s.trim());
-          attributes.availableFanSpeeds.speeds.push({
-            speed_name: speedName,
-            speed_values: [
-              {
-                speed_synonym: speedSynonyms.split(':').map((s) => s.trim()),
-                lang: config.lang || 'en'
-              }
-            ]
-          });
-        } catch (error) {
-          //
-        }
+      parseSynonymList(config.fanSpeeds).forEach(([name, synonyms]) => {
+        attributes.availableFanSpeeds.speeds.push({
+          speed_name: name,
+          speed_values: [{ speed_synonym: synonyms, lang: config.lang || 'en' }]
+        });
       });
     }
     if ('fanMode' in members && config.fanModeName && config.fanModeSettings) {
@@ -69,24 +57,11 @@ class Fan extends DefaultDevice {
           ordered: config.ordered === true
         }
       ];
-      config.fanModeSettings.split(',').forEach((setting) => {
-        try {
-          const [settingName, settingSynonyms] = setting
-            .trim()
-            .split('=')
-            .map((s) => s.trim());
-          attributes.availableModes[0].settings.push({
-            setting_name: settingName,
-            setting_values: [
-              {
-                setting_synonym: [settingName].concat(settingSynonyms.split(':').map((s) => s.trim())),
-                lang: config.lang || 'en'
-              }
-            ]
-          });
-        } catch (error) {
-          //
-        }
+      parseSynonymList(config.fanModeSettings).forEach(([name, synonyms]) => {
+        attributes.availableModes[0].settings.push({
+          setting_name: name,
+          setting_values: [{ setting_synonym: [name, ...synonyms], lang: config.lang || 'en' }]
+        });
       });
     }
     // Sensors

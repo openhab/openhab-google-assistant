@@ -20,6 +20,17 @@
 
 module.exports = {
   /**
+   * Parses "name=synonym:synonym,..." settings. Entries without "=" are skipped.
+   * @param {string} list
+   * @returns {Array<[string, string[]]>}
+   */
+  parseSynonymList: (list) =>
+    list
+      .split(',')
+      .map((entry) => entry.split('=').map((s) => s.trim()))
+      .filter(([, synonyms]) => synonyms !== undefined)
+      .map(([name, synonyms]) => [name, synonyms.split(':').map((s) => s.trim())]),
+  /**
    * Allowlist only: messages, headers and whole objects may carry tokens and are never logged.
    * @param {object} error
    * @returns {string}

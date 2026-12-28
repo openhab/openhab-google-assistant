@@ -1,4 +1,5 @@
 const DefaultDevice = require('./default.js');
+const { parseSynonymList } = require('../utilities.js');
 
 class TV extends DefaultDevice {
   static get type() {
@@ -58,17 +59,8 @@ class TV extends DefaultDevice {
       }
     }
     if ('tvInput' in members && 'availableInputs' in config) {
-      config.availableInputs.split(',').forEach((input) => {
-        const [key, synonyms] = input.split('=');
-        attributes.availableInputs.push({
-          key: key,
-          names: [
-            {
-              name_synonym: synonyms.split(':'),
-              lang: config.lang || 'en'
-            }
-          ]
-        });
+      parseSynonymList(config.availableInputs).forEach(([key, synonyms]) => {
+        attributes.availableInputs.push({ key, names: [{ name_synonym: synonyms, lang: config.lang || 'en' }] });
       });
       attributes.orderedInputs = config.orderedInputs === true;
     }
@@ -84,17 +76,8 @@ class TV extends DefaultDevice {
       });
     }
     if ('tvApplication' in members && 'availableApplications' in config) {
-      config.availableApplications.split(',').forEach((application) => {
-        const [key, synonyms] = application.split('=');
-        attributes.availableApplications.push({
-          key: key,
-          names: [
-            {
-              name_synonym: synonyms.split(':'),
-              lang: config.lang || 'en'
-            }
-          ]
-        });
+      parseSynonymList(config.availableApplications).forEach(([key, synonyms]) => {
+        attributes.availableApplications.push({ key, names: [{ name_synonym: synonyms, lang: config.lang || 'en' }] });
       });
     }
     return attributes;
@@ -163,9 +146,8 @@ class TV extends DefaultDevice {
     const config = this.getConfig(item);
     const applicationMap = {};
     if ('availableApplications' in config) {
-      config.availableApplications.split(',').forEach((application) => {
-        const [key, synonyms] = application.split('=');
-        applicationMap[key] = [...synonyms.split(':'), key];
+      parseSynonymList(config.availableApplications).forEach(([key, synonyms]) => {
+        applicationMap[key] = [...synonyms, key];
       });
     }
     return applicationMap;
