@@ -18,17 +18,34 @@
  * @author Michael Krug - Rework
  *
  */
-const app = require('actions-on-google').smarthome();
 const OpenHAB = require('./openhab.js');
 const ApiHandler = require('./apihandler.js');
 const config = require('./config.js');
+const { describeError } = require('./utilities.js');
+
+const INTENT_HANDLERS = {
+  'action.devices.SYNC': 'onSync',
+  'action.devices.QUERY': 'onQuery',
+  'action.devices.EXECUTE': 'onExecute',
+  'action.devices.DISCONNECT': 'onDisconnect'
+};
 
 // the handler holds the user's token, so every request gets its own
 const createOpenHAB = () => new OpenHAB(new ApiHandler(config));
 
-app.onDisconnect(() => createOpenHAB().onDisconnect());
-app.onExecute((body, headers) => createOpenHAB().onExecute(body, headers));
-app.onQuery((body, headers) => createOpenHAB().onQuery(body, headers));
-app.onSync((body, headers) => createOpenHAB().onSync(body, headers));
-
-exports.openhabGoogleAssistant = app;
+/**
+ * HTTP entry point. The request body is never logged, it may carry PINs.
+ */
+exports.openhabGoogleAssistant = async (request, response) => {
+  try {
+    const intent = request.body?.inputs?.[0]?.intent;
+    if (!Object.hasOwn(INTENT_HANDLERS, intent)) {
+      throw new Error('unknown intent');
+    }
+    const result = await createOpenHAB()[INTENT_HANDLERS[intent]](request.body, request.headers);
+    response.status(200).json(result);
+  } catch (error) {
+    console.error(`openhabGoogleAssistant - request failed: ${describeError(error)}`);
+    response.status(500).json({ error: 'internal error' });
+  }
+};
