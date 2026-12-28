@@ -1,4 +1,5 @@
 const DefaultDevice = require('./default.js');
+const { parseSynonymList } = require('../utilities.js');
 const { STATUS_REPORT_CODES, VALID_STATUS_REPORT_CODES } = require('../googleErrorCodes.js');
 
 const memberArmed = 'securitySystemArmed';
@@ -43,20 +44,10 @@ class SecuritySystem extends DefaultDevice {
           ordered: config.ordered === true
         }
       };
-      attributes.availableArmLevels.levels = config.armLevels
-        .split(',')
-        .map((level) => level.split('='))
-        .map(([levelName, levelSynonym]) => {
-          return {
-            level_name: levelName,
-            level_values: [
-              {
-                level_synonym: [levelSynonym],
-                lang: config.lang || 'en'
-              }
-            ]
-          };
-        });
+      attributes.availableArmLevels.levels = parseSynonymList(config.armLevels).map(([name, synonyms]) => ({
+        level_name: name,
+        level_values: [{ level_synonym: synonyms, lang: config.lang || 'en' }]
+      }));
       return attributes;
     }
     return {};

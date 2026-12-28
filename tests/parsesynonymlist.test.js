@@ -1,8 +1,14 @@
-const { parseSynonymList } = require('../functions/utilities.js');
+const { parseSynonymList, splitList } = require('../functions/utilities.js');
 
-test('parseSynonymList trims values and skips entries without "="', () => {
-  expect(parseSynonymList(' a = x : y ,broken, b=z')).toStrictEqual([
+test('parseSynonymList trims values and uses the name if there is no synonym', () => {
+  expect(parseSynonymList(' a = x : y ,plain, b=,,=orphan')).toStrictEqual([
     ['a', ['x', 'y']],
-    ['b', ['z']]
+    ['plain', ['plain']],
+    ['b', ['b']]
   ]);
+});
+
+test('splitList accepts values that are not text', () => {
+  expect(splitList(5)).toStrictEqual(['5']);
+  expect(splitList(undefined)).toStrictEqual([]);
 });

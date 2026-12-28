@@ -1,5 +1,5 @@
 const DefaultDevice = require('./default.js');
-const { parseSynonymList } = require('../utilities.js');
+const { parseSynonymList, splitList } = require('../utilities.js');
 
 class TV extends DefaultDevice {
   static get type() {
@@ -39,13 +39,13 @@ class TV extends DefaultDevice {
       volumeCanMuteAndUnmute: 'tvMute' in members
     };
     if ('tvVolume' in members) {
-      if ('volumeMaxLevel' in config) {
+      if (Number.isFinite(Number(config.volumeMaxLevel))) {
         attributes.volumeMaxLevel = Number(config.volumeMaxLevel);
       }
-      if ('volumeDefaultPercentage' in config) {
+      if (Number.isFinite(Number(config.volumeDefaultPercentage))) {
         attributes.volumeDefaultPercentage = Number(config.volumeDefaultPercentage);
       }
-      if ('levelStepSize' in config) {
+      if (Number.isFinite(Number(config.levelStepSize))) {
         attributes.levelStepSize = Number(config.levelStepSize);
       }
     }
@@ -53,9 +53,9 @@ class TV extends DefaultDevice {
       attributes.supportPlaybackState = true;
       attributes.transportControlSupportedCommands = ['NEXT', 'PREVIOUS', 'PAUSE', 'RESUME'];
       if ('transportControlSupportedCommands' in config) {
-        attributes.transportControlSupportedCommands = config.transportControlSupportedCommands
-          .split(',')
-          .map((s) => s.toUpperCase());
+        attributes.transportControlSupportedCommands = splitList(config.transportControlSupportedCommands).map((s) =>
+          s.toUpperCase()
+        );
       }
     }
     if ('tvInput' in members && 'availableInputs' in config) {
@@ -126,15 +126,21 @@ class TV extends DefaultDevice {
   }
 
   /**
-   * Parses "number=key=name:name,..." entries. Incomplete entries are skipped.
+   * Parses "number=key=name:name,..." entries. Only the number is required.
    * @param {string} list
    */
   static parseChannels(list) {
-    return list
-      .split(',')
+    return splitList(list)
       .map((entry) => entry.split('=').map((s) => s.trim()))
-      .filter(([number, key, names]) => number && key && names)
-      .map(([number, key, names]) => ({ number, key, names: names.split(':').map((s) => s.trim()) }));
+      .filter(([number]) => number)
+      .map(([number, key, names = '']) => {
+        const id = key || number;
+        const synonyms = names
+          .split(':')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        return { number, key: id, names: synonyms.length ? synonyms : [id] };
+      });
   }
 
   static getChannelMap(item) {

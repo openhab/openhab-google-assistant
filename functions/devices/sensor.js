@@ -1,4 +1,5 @@
 const DefaultDevice = require('./default.js');
+const { splitList } = require('../utilities.js');
 
 class Sensor extends DefaultDevice {
   static get type() {
@@ -28,7 +29,7 @@ class Sensor extends DefaultDevice {
     }
     if ('states' in config) {
       attributes.sensorStatesSupported[0].descriptiveCapabilities = {
-        availableStates: config.states.split(',').map((s) => s.trim().split('=')[0].trim())
+        availableStates: splitList(config.states).map((s) => s.split('=')[0].trim())
       };
     }
     return attributes;
@@ -52,7 +53,7 @@ class Sensor extends DefaultDevice {
   static translateStateToGoogle(item) {
     const config = this.getConfig(item);
     if ('states' in config) {
-      const states = config.states.split(',').map((s) => s.trim());
+      const states = splitList(config.states);
       for (const state of states) {
         const [key, value] = state.split('=').map((s) => s.trim());
         if (value === item.state || value === parseFloat(item.state).toFixed(0)) {

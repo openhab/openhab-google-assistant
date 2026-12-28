@@ -1,4 +1,5 @@
 /* eslint-disable no-unused-vars */
+const { splitList } = require('../utilities.js');
 const packageVersion = require('../package.json').version;
 
 class DefaultDevice {
@@ -73,10 +74,7 @@ class DefaultDevice {
       name: {
         name: deviceName,
         defaultNames: [deviceName],
-        nicknames: [
-          deviceName,
-          ...(item.metadata?.synonyms ? item.metadata.synonyms.value.split(',').map((s) => s.trim()) : [])
-        ]
+        nicknames: [deviceName, ...(item.metadata?.synonyms ? splitList(item.metadata.synonyms.value) : [])]
       },
       willReportState: false,
       roomHint: config.roomHint,

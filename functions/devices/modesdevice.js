@@ -1,5 +1,5 @@
 const DefaultDevice = require('./default.js');
-const { parseSynonymList } = require('../utilities.js');
+const { parseSynonymList, splitList } = require('../utilities.js');
 
 class ModesDevice extends DefaultDevice {
   static getTraits() {
@@ -15,7 +15,7 @@ class ModesDevice extends DefaultDevice {
     if (!config.mode || !config.settings) {
       return {};
     }
-    const modeNames = config.mode.split(',').map((s) => s.trim());
+    const modeNames = splitList(config.mode);
     const attributes = {
       availableModes: [
         {
@@ -34,7 +34,7 @@ class ModesDevice extends DefaultDevice {
     parseSynonymList(config.settings).forEach(([name, synonyms]) => {
       attributes.availableModes[0].settings.push({
         setting_name: name,
-        setting_values: [{ setting_synonym: [name, ...synonyms], lang: config.lang || 'en' }]
+        setting_values: [{ setting_synonym: [...new Set([name, ...synonyms])], lang: config.lang || 'en' }]
       });
     });
     return attributes;
@@ -48,7 +48,7 @@ class ModesDevice extends DefaultDevice {
     const config = this.getConfig(item);
     const state = {};
     if (config.mode && config.settings) {
-      const modeNames = config.mode.split(',').map((s) => s.trim());
+      const modeNames = splitList(config.mode);
       state.currentModeSettings = {
         [modeNames[0]]: item.state
       };

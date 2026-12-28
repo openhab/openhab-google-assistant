@@ -224,13 +224,16 @@ describe('OpenHAB', () => {
 
     test('handleSync skips an item with a broken config', async () => {
       jest.spyOn(console, 'error').mockImplementation(() => {});
+      jest.spyOn(require('../functions/devices/tv.js'), 'getMetadata').mockImplementation(() => {
+        throw new TypeError('broken config');
+      });
       const openHAB = new OpenHAB({
         getItems: () =>
           Promise.resolve([
             {
               name: 'BrokenTV',
               type: 'Group',
-              metadata: { ga: { value: 'TV', config: { transportControlSupportedCommands: true } } }
+              metadata: { ga: { value: 'TV', config: {} } }
             },
             { name: 'Player', type: 'Player', groupNames: ['BrokenTV'], metadata: { ga: { value: 'tvTransport' } } },
             { name: 'Switch', type: 'Switch', metadata: { ga: { value: 'SWITCH' } } }

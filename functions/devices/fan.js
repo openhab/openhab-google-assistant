@@ -1,5 +1,5 @@
 const DefaultDevice = require('./default.js');
-const { parseSynonymList } = require('../utilities.js');
+const { parseSynonymList, splitList } = require('../utilities.js');
 
 class Fan extends DefaultDevice {
   static get type() {
@@ -43,7 +43,7 @@ class Fan extends DefaultDevice {
       });
     }
     if ('fanMode' in members && config.fanModeName && config.fanModeSettings) {
-      const modeNames = config.fanModeName.split(',').map((s) => s.trim());
+      const modeNames = splitList(config.fanModeName);
       attributes.availableModes = [
         {
           name: modeNames[0],
@@ -60,7 +60,7 @@ class Fan extends DefaultDevice {
       parseSynonymList(config.fanModeSettings).forEach(([name, synonyms]) => {
         attributes.availableModes[0].settings.push({
           setting_name: name,
-          setting_values: [{ setting_synonym: [name, ...synonyms], lang: config.lang || 'en' }]
+          setting_values: [{ setting_synonym: [...new Set([name, ...synonyms])], lang: config.lang || 'en' }]
         });
       });
     }
@@ -115,7 +115,7 @@ class Fan extends DefaultDevice {
         state.on = members.fanPower.state === 'ON';
       }
       if ('fanMode' in members && config.fanModeName && config.fanModeSettings) {
-        const modeNames = config.fanModeName.split(',').map((s) => s.trim());
+        const modeNames = splitList(config.fanModeName);
         state.currentModeSettings = {
           [modeNames[0]]: members.fanMode.state
         };

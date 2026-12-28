@@ -18,18 +18,34 @@
  *
  */
 
+/**
+ * @param {*} value comma separated setting, not necessarily a string
+ * @returns {string[]} trimmed, non-empty entries
+ */
+const splitList = (value) =>
+  String(value ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
 module.exports = {
+  splitList,
   /**
-   * Parses "name=synonym:synonym,..." settings. Entries without "=" are skipped.
+   * Parses "name=synonym:synonym,..." settings. Synonyms are optional, the name is used then.
    * @param {string} list
    * @returns {Array<[string, string[]]>}
    */
   parseSynonymList: (list) =>
-    list
-      .split(',')
-      .map((entry) => entry.split('=').map((s) => s.trim()))
-      .filter(([, synonyms]) => synonyms !== undefined)
-      .map(([name, synonyms]) => [name, synonyms.split(':').map((s) => s.trim())]),
+    splitList(list)
+      .map((entry) => {
+        const [name, synonyms = ''] = entry.split('=').map((s) => s.trim());
+        const names = synonyms
+          .split(':')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        return [name, names.length ? names : [name]];
+      })
+      .filter(([name]) => name),
   /**
    * Allowlist only: messages, headers and whole objects may carry tokens and are never logged.
    * @param {object} error

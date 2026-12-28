@@ -15,13 +15,13 @@ class Speaker extends DefaultDevice {
       volumeMaxLevel: 100,
       volumeCanMuteAndUnmute: false
     };
-    if ('volumeMaxLevel' in config) {
+    if (Number.isFinite(Number(config.volumeMaxLevel))) {
       attributes.volumeMaxLevel = Number(config.volumeMaxLevel);
     }
-    if ('volumeDefaultPercentage' in config) {
+    if (Number.isFinite(Number(config.volumeDefaultPercentage))) {
       attributes.volumeDefaultPercentage = Number(config.volumeDefaultPercentage);
     }
-    if ('levelStepSize' in config) {
+    if (Number.isFinite(Number(config.levelStepSize))) {
       attributes.levelStepSize = Number(config.levelStepSize);
     }
     return attributes;
