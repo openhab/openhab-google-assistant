@@ -237,7 +237,7 @@ describe('Fan Device', () => {
                 setting_values: [
                   {
                     lang: 'en',
-                    setting_synonym: ['1', 'Silent']
+                    setting_synonym: ['Silent', '1']
                   }
                 ]
               },
@@ -246,7 +246,7 @@ describe('Fan Device', () => {
                 setting_values: [
                   {
                     lang: 'en',
-                    setting_synonym: ['2', 'Normal']
+                    setting_synonym: ['Normal', '2']
                   }
                 ]
               },
@@ -255,7 +255,7 @@ describe('Fan Device', () => {
                 setting_values: [
                   {
                     lang: 'en',
-                    setting_synonym: ['3', 'Night']
+                    setting_synonym: ['Night', '3']
                   }
                 ]
               }

@@ -39,7 +39,7 @@ class DynamicModesDevice extends DefaultDevice {
     parseSynonymList(members.modesSettings.state).forEach(([name, synonyms]) => {
       attributes.availableModes[0].settings.push({
         setting_name: name,
-        setting_values: [{ setting_synonym: [...new Set([name, ...synonyms])], lang: config.lang || 'en' }]
+        setting_values: [{ setting_synonym: [...new Set([...synonyms, name])], lang: config.lang || 'en' }]
       });
     });
     return attributes;

@@ -34,7 +34,7 @@ class ModesDevice extends DefaultDevice {
     parseSynonymList(config.settings).forEach(([name, synonyms]) => {
       attributes.availableModes[0].settings.push({
         setting_name: name,
-        setting_values: [{ setting_synonym: [...new Set([name, ...synonyms])], lang: config.lang || 'en' }]
+        setting_values: [{ setting_synonym: [...new Set([...synonyms, name])], lang: config.lang || 'en' }]
       });
     });
     return attributes;
