@@ -52,7 +52,11 @@ class DefaultDevice {
    * @param {object} item
    */
   static getConfig(item) {
-    return item?.metadata?.ga?.config || {};
+    const config = item?.metadata?.ga?.config || {};
+    // quoted values arrive as text; commands and states must read the flag the same way
+    return typeof config.inverted === 'string'
+      ? { ...config, inverted: config.inverted.toLowerCase() === 'true' }
+      : config;
   }
 
   /**

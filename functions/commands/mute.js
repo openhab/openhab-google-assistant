@@ -34,7 +34,11 @@ class Mute extends DefaultCommand {
     }
     let mute = params.mute;
     if (itemType !== 'Switch') {
-      return mute ? '0' : null;
+      if (!mute) {
+        // without a mute switch there is no previous volume to restore
+        throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'Unmute needs a mute switch item');
+      }
+      return '0';
     }
     if (this.isInverted(device)) {
       mute = !mute;

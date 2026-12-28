@@ -108,4 +108,12 @@ describe('Default Device', () => {
     const metadata = Device.getMetadata({ name: 'Lock', metadata: { ga: { config } } });
     expect(metadata.customData.pinNeeded).toBe(expected);
   });
+
+  test.each([
+    ['true', true],
+    ['false', undefined]
+  ])('quoted inverted="%s" is read like the unquoted value', (inverted, expected) => {
+    const metadata = Device.getMetadata({ name: 'Item', metadata: { ga: { config: { inverted } } } });
+    expect(metadata.customData.inverted).toBe(expected);
+  });
 });
