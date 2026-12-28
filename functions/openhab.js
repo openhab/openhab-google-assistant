@@ -19,7 +19,6 @@
  *
  */
 const { describeError } = require('./utilities.js');
-const Thermostat = require('./devices/thermostat.js');
 const findDeviceType = require('./deviceMatcher').findDeviceType;
 const findCommandHandler = require('./commandMatcher').findCommandHandler;
 const { ERROR_CODES, GoogleAssistantError } = require('./googleErrorCodes');
@@ -202,69 +201,6 @@ class OpenHAB {
     const promises = [];
     commands.forEach((command) => {
       command.execution.forEach((execution) => {
-        // Special handling of ThermostatTemperatureSetRange that requires updating two values
-        if (execution.command === 'action.devices.commands.ThermostatTemperatureSetRange') {
-          const SetHigh = findCommandHandler(
-            'action.devices.commands.ThermostatTemperatureSetpointHigh',
-            execution.params
-          );
-          const SetLow = findCommandHandler(
-            'action.devices.commands.ThermostatTemperatureSetpointLow',
-            execution.params
-          );
-          if (SetHigh && SetLow) {
-            // per device, so that one failing thermostat does not hold back the others
-            const setRange = async (device) => {
-              const run = (handler) =>
-                handler.execute(this._apiHandler, [device], execution.params, execution.challenge);
-              const unchanged = (responses) => responses[0].errorCode === ERROR_CODES.ALREADY_IN_STATE;
-
-              const challenge = SetHigh.handleAuthPin(device, execution.challenge, execution.params);
-              if (challenge) return [challenge];
-
-              let writeOrder;
-              try {
-                // validate both values before writing either, so a rejected range changes nothing
-                const item = await this._apiHandler.getItem(device.id);
-                SetHigh.getResponseStates(execution.params, item);
-                SetLow.getResponseStates(execution.params, item);
-                // moving the range below the current one has to start with the low value, or the two would cross
-                const currentLow = Thermostat.getState(item).thermostatTemperatureSetpointLow;
-                const movesBelow = execution.params.thermostatTemperatureSetpointHigh <= currentLow;
-                writeOrder = movesBelow ? [SetLow, SetHigh] : [SetHigh, SetLow];
-              } catch (error) {
-                return [SetHigh.getErrorResponse(device, error)];
-              }
-
-              // with checkState, one value being set already must not stop the other one
-              const first = await run(writeOrder[0]);
-              if (first[0].status !== 'SUCCESS' && !unchanged(first)) return first;
-              const second = await run(writeOrder[1]);
-              return unchanged(second) && first[0].status === 'SUCCESS' ? first : second;
-            };
-            promises.push(
-              Promise.all(command.devices.map(setRange))
-                .then((responses) => responses.flat())
-                .catch((error) => {
-                  if (error.challengeNeeded) {
-                    return {
-                      ids: command.devices.map((device) => device.id),
-                      status: 'ERROR',
-                      errorCode: ERROR_CODES.CHALLENGE_NEEDED,
-                      challengeNeeded: error.challengeNeeded
-                    };
-                  }
-                  return {
-                    ids: command.devices.map((device) => device.id),
-                    status: 'ERROR',
-                    errorCode: error.errorCode || ERROR_CODES.DEVICE_OFFLINE,
-                    ...(error.debugString && { debugString: error.debugString })
-                  };
-                })
-            );
-            return;
-          }
-        }
         const CommandHandler = findCommandHandler(execution.command, execution.params);
         if (!CommandHandler) {
           console.error(`openhabGoogleAssistant - handleExecute - functionNotSupported: ERROR ${execution.command}`);

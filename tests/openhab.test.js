@@ -851,14 +851,14 @@ describe('OpenHAB', () => {
         }
       ];
       const result = await openHAB.handleExecute(commands);
-      expect(getItemMock).toHaveBeenCalledTimes(3);
+      expect(getItemMock).toHaveBeenCalledTimes(1);
       expect(sendCommandMock).toHaveBeenCalledTimes(2);
       expect(result).toStrictEqual({
         commands: [
           {
             ids: ['TestItem'],
             states: {
-              thermostatTemperatureSetpointHigh: 25,
+              thermostatTemperatureSetpointHigh: 20,
               thermostatTemperatureSetpointLow: 10,
               online: true
             },
@@ -868,7 +868,7 @@ describe('OpenHAB', () => {
       });
     });
 
-    test('handleExecute ThermostatTemperatureSetRange short-circuits on SetHigh error', async () => {
+    test('handleExecute ThermostatTemperatureSetRange writes nothing without the acknowledgement', async () => {
       getItemMock.mockResolvedValue({
         name: 'TestItem',
         type: 'Group',
@@ -910,7 +910,6 @@ describe('OpenHAB', () => {
         }
       ];
       const result = await openHAB.handleExecute(commands);
-      // SetHigh requires ack — SetLow must not be called
       expect(sendCommandMock).not.toHaveBeenCalled();
       expect(result).toStrictEqual({
         commands: [
@@ -921,7 +920,7 @@ describe('OpenHAB', () => {
             challengeNeeded: { type: 'ackNeeded' },
             states: {
               thermostatTemperatureSetpointHigh: 20,
-              thermostatTemperatureSetpointLow: 5
+              thermostatTemperatureSetpointLow: 10
             }
           }
         ]

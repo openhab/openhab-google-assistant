@@ -49,8 +49,7 @@ const COMMAND_REGISTRY = [
   require('./commands/startstop.js'),
   require('./commands/thermostatsetmode.js'),
   require('./commands/thermostattemperaturesetpoint.js'),
-  require('./commands/thermostattemperaturesetpointhigh.js'),
-  require('./commands/thermostattemperaturesetpointlow.js'),
+  require('./commands/thermostattemperaturesetrange.js'),
   require('./commands/volumerelative.js')
 ];
 
