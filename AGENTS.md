@@ -292,22 +292,21 @@ test('validateParams', () => {
 });
 ```
 
-**HTTP Mocking with Nock:**
+**HTTP Mocking (spy on `fetch`):**
 
 ```javascript
-const nock = require('nock');
-
 afterEach(() => {
-  nock.cleanAll();
+  jest.restoreAllMocks();
 });
 
 test('API call', async () => {
-  const scope = nock('https://example.org')
-    .get('/items/TestItem')
-    .reply(200, { name: 'TestItem' });
+  const fetchSpy = jest
+    .spyOn(global, 'fetch')
+    .mockResolvedValue(new global.Response(JSON.stringify({ name: 'TestItem' })));
 
   const result = await apiHandler.getItem('TestItem');
   expect(result).toEqual({ name: 'TestItem' });
+  expect(fetchSpy).toHaveBeenCalledTimes(1);
 });
 ```
 
@@ -331,7 +330,7 @@ test('method behavior', async () => {
 
 - Environment variables set in `tests/setenv.js` (auto-loaded by Jest)
 - Mock OpenHAB host: `test.host:1234`
-- Use `nock.cleanAll()` in `afterEach()` for HTTP mocks
+- Use `jest.restoreAllMocks()` in `afterEach()` for HTTP mocks
 
 ## Advanced Patterns
 

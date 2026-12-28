@@ -1,4 +1,3 @@
-const nock = require('nock');
 const ApiHandler = require('../functions/apihandler.js');
 
 describe('ApiHandler', () => {
@@ -10,8 +9,21 @@ describe('ApiHandler', () => {
 
   const apiHandler = new ApiHandler(config);
 
+  const BASE_URL = 'https://example.org:443';
+
+  const mockFetch = (status, body, headers) =>
+    jest.spyOn(global, 'fetch').mockResolvedValue(new global.Response(body, { status, headers }));
+
+  // fetch wraps network errors, apihandler rethrows the cause
+  const mockFetchError = (message) =>
+    jest.spyOn(global, 'fetch').mockRejectedValue(new TypeError('fetch failed', { cause: new Error(message) }));
+
   beforeEach(() => {
     apiHandler.authToken = 'token';
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   test('constructor', () => {
@@ -110,138 +122,136 @@ describe('ApiHandler', () => {
   });
 
   describe('getItem', () => {
-    afterEach(() => {
-      nock.cleanAll();
-    });
-
     test('getItem', async () => {
-      const scope = nock('https://example.org')
-        .get('/items/TestItem?metadata=ga,synonyms')
-        .reply(200, { name: 'TestItem' });
+      const fetchSpy = mockFetch(200, JSON.stringify({ name: 'TestItem' }));
       const result = await apiHandler.getItem('TestItem');
       expect(result).toStrictEqual({ name: 'TestItem' });
-      expect(scope.isDone()).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledWith(`${BASE_URL}/items/TestItem?metadata=ga,synonyms`, expect.anything());
     });
 
     test('getItem failed bad JSON', async () => {
-      const scope = nock('https://example.org').get('/items/TestItem?metadata=ga,synonyms').reply(200, 'INVALID');
+      const fetchSpy = mockFetch(200, 'INVALID');
       await expect(apiHandler.getItem('TestItem')).rejects.toStrictEqual({
         message:
           // eslint-disable-next-line max-len
           'getItem - JSON parse failed for path: /items/TestItem?metadata=ga,synonyms - SyntaxError: Unexpected token \'I\', "INVALID" is not valid JSON',
         statusCode: 415
       });
-      expect(scope.isDone()).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledWith(`${BASE_URL}/items/TestItem?metadata=ga,synonyms`, expect.anything());
     });
 
     test('getItem does not follow redirects', async () => {
-      const scope = nock('https://example.org')
-        .get('/items/TestItem?metadata=ga,synonyms')
-        .reply(302, undefined, { Location: 'https://example.org/items/Other' });
+      const fetchSpy = mockFetch(302, null, { Location: 'https://example.org/items/Other' });
       await expect(apiHandler.getItem('TestItem')).rejects.toStrictEqual({
         statusCode: 302,
         message: 'getItem - failed for path: /items/TestItem?metadata=ga,synonyms'
       });
-      expect(scope.isDone()).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${BASE_URL}/items/TestItem?metadata=ga,synonyms`,
+        expect.objectContaining({ redirect: 'manual' })
+      );
     });
 
     test('getItem propagates a body-read failure unchanged', async () => {
-      const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue({
+      jest.spyOn(global, 'fetch').mockResolvedValue({
         status: 200,
         json: () => Promise.reject(new Error('stream terminated'))
       });
       await expect(apiHandler.getItem('TestItem')).rejects.toThrow('stream terminated');
-      fetchSpy.mockRestore();
     });
   });
 
   describe('getItems', () => {
-    afterEach(() => {
-      nock.cleanAll();
-    });
-
     test('getItems', async () => {
-      const scope = nock('https://example.org')
-        .get('/items/?metadata=ga,synonyms&fields=groupNames,groupType,name,label,metadata,type,state')
-        .reply(200, [{ name: 'TestItem' }]);
+      const fetchSpy = mockFetch(200, JSON.stringify([{ name: 'TestItem' }]));
       const result = await apiHandler.getItems();
       expect(result).toStrictEqual([{ name: 'TestItem' }]);
-      expect(scope.isDone()).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${BASE_URL}/items/?metadata=ga,synonyms&fields=groupNames,groupType,name,label,metadata,type,state`,
+        expect.anything()
+      );
     });
 
     test('getItems failed', async () => {
-      const scope = nock('https://example.org')
-        .get('/items/?metadata=ga,synonyms&fields=groupNames,groupType,name,label,metadata,type,state')
-        .reply(400, {});
+      const fetchSpy = mockFetch(400, JSON.stringify({}));
       await expect(apiHandler.getItems()).rejects.toStrictEqual({
         message:
           // eslint-disable-next-line max-len
           'getItem - failed for path: /items/?metadata=ga,synonyms&fields=groupNames,groupType,name,label,metadata,type,state',
         statusCode: 400
       });
-      expect(scope.isDone()).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${BASE_URL}/items/?metadata=ga,synonyms&fields=groupNames,groupType,name,label,metadata,type,state`,
+        expect.anything()
+      );
     });
 
     test('getItems rejects on 201', async () => {
-      const scope = nock('https://example.org')
-        .get('/items/?metadata=ga,synonyms&fields=groupNames,groupType,name,label,metadata,type,state')
-        .reply(201, [{ name: 'TestItem' }]);
+      const fetchSpy = mockFetch(201, JSON.stringify([{ name: 'TestItem' }]));
       await expect(apiHandler.getItems()).rejects.toStrictEqual({
         message:
           // eslint-disable-next-line max-len
           'getItem - failed for path: /items/?metadata=ga,synonyms&fields=groupNames,groupType,name,label,metadata,type,state',
         statusCode: 201
       });
-      expect(scope.isDone()).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${BASE_URL}/items/?metadata=ga,synonyms&fields=groupNames,groupType,name,label,metadata,type,state`,
+        expect.anything()
+      );
     });
 
     test('getItems error', async () => {
-      const scope = nock('https://example.org')
-        .get('/items/?metadata=ga,synonyms&fields=groupNames,groupType,name,label,metadata,type,state')
-        .replyWithError('could not reach server');
+      const fetchSpy = mockFetchError('could not reach server');
       await expect(apiHandler.getItems()).rejects.toThrow('could not reach server');
-      expect(scope.isDone()).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${BASE_URL}/items/?metadata=ga,synonyms&fields=groupNames,groupType,name,label,metadata,type,state`,
+        expect.anything()
+      );
     });
   });
 
   describe('sendCommand', () => {
-    afterEach(() => {
-      nock.cleanAll();
-    });
-
     test('sendCommand', async () => {
-      const scope = nock('https://example.org')
-        .post('/items/TestItem')
-        .reply(200, [{ name: 'TestItem' }]);
+      const fetchSpy = mockFetch(200, JSON.stringify([{ name: 'TestItem' }]));
       const result = await apiHandler.sendCommand('TestItem', 'OFF');
       expect(result).toBe(true);
-      expect(scope.isDone()).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${BASE_URL}/items/TestItem`,
+        expect.objectContaining({ method: 'POST', body: 'OFF' })
+      );
     });
 
     test('sendCommand failed', async () => {
-      const scope = nock('https://example.org').post('/items/TestItem').reply(400, {});
+      const fetchSpy = mockFetch(400, JSON.stringify({}));
       await expect(apiHandler.sendCommand('TestItem', 'OFF')).rejects.toStrictEqual({
         message: 'sendCommand - failed for path: /items/TestItem',
         statusCode: 400
       });
-      expect(scope.isDone()).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${BASE_URL}/items/TestItem`,
+        expect.objectContaining({ method: 'POST', body: 'OFF' })
+      );
     });
 
     test('sendCommand error', async () => {
-      const scope = nock('https://example.org').post('/items/TestItem').replyWithError('could not reach server');
+      const fetchSpy = mockFetchError('could not reach server');
       await expect(apiHandler.sendCommand('TestItem', 'OFF')).rejects.toThrow('could not reach server');
-      expect(scope.isDone()).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${BASE_URL}/items/TestItem`,
+        expect.objectContaining({ method: 'POST', body: 'OFF' })
+      );
     });
 
     test('sendCommand does not follow redirects', async () => {
-      const scope = nock('https://example.org')
-        .post('/items/TestItem')
-        .reply(302, undefined, { Location: 'https://example.org/items/Other' });
+      const fetchSpy = mockFetch(302, null, { Location: 'https://example.org/items/Other' });
       await expect(apiHandler.sendCommand('TestItem', 'OFF')).rejects.toStrictEqual({
         statusCode: 302,
         message: 'sendCommand - failed for path: /items/TestItem'
       });
-      expect(scope.isDone()).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${BASE_URL}/items/TestItem`,
+        expect.objectContaining({ method: 'POST', body: 'OFF', redirect: 'manual' })
+      );
     });
   });
 });
