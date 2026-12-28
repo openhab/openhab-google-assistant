@@ -66,13 +66,8 @@ class TV extends DefaultDevice {
     }
     if ('tvChannel' in members && 'availableChannels' in config) {
       attributes.availableChannels = [];
-      config.availableChannels.split(',').forEach((channel) => {
-        const [number, key, names] = channel.split('=');
-        attributes.availableChannels.push({
-          key: key,
-          names: names.split(':'),
-          number: number
-        });
+      this.parseChannels(config.availableChannels).forEach(({ number, key, names }) => {
+        attributes.availableChannels.push({ key, names, number });
       });
     }
     if ('tvApplication' in members && 'availableApplications' in config) {
@@ -130,13 +125,24 @@ class TV extends DefaultDevice {
     ];
   }
 
+  /**
+   * Parses "number=key=name:name,..." entries. Incomplete entries are skipped.
+   * @param {string} list
+   */
+  static parseChannels(list) {
+    return list
+      .split(',')
+      .map((entry) => entry.split('=').map((s) => s.trim()))
+      .filter(([number, key, names]) => number && key && names)
+      .map(([number, key, names]) => ({ number, key, names: names.split(':').map((s) => s.trim()) }));
+  }
+
   static getChannelMap(item) {
     const config = this.getConfig(item);
     const channelMap = {};
     if ('availableChannels' in config) {
-      config.availableChannels.split(',').forEach((channel) => {
-        const [number, key, names] = channel.split('=');
-        channelMap[number] = [...names.split(':'), key];
+      this.parseChannels(config.availableChannels).forEach(({ number, key, names }) => {
+        channelMap[number] = [...names, key];
       });
     }
     return channelMap;

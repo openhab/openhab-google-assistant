@@ -339,6 +339,18 @@ describe('TV Device', () => {
         volumeCanMuteAndUnmute: false
       });
     });
+
+    test('getAttributes skips malformed channels', () => {
+      const item = {
+        metadata: { ga: { config: { availableChannels: '1,2=two,3=three=Three:Drei,' } } },
+        members: [{ name: 'Channel', type: 'String', state: '3', metadata: { ga: { value: 'tvChannel' } } }]
+      };
+
+      expect(Device.getAttributes(item).availableChannels).toStrictEqual([
+        { key: 'three', names: ['Three', 'Drei'], number: '3' }
+      ]);
+      expect(Device.getChannelMap(item)).toStrictEqual({ 3: ['Three', 'Drei', 'three'] });
+    });
   });
 
   test('getAttributes applications', () => {

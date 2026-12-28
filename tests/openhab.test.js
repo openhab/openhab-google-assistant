@@ -230,9 +230,9 @@ describe('OpenHAB', () => {
             {
               name: 'BrokenTV',
               type: 'Group',
-              metadata: { ga: { value: 'TV', config: { availableChannels: '1' } } }
+              metadata: { ga: { value: 'TV', config: { transportControlSupportedCommands: true } } }
             },
-            { name: 'Channel', type: 'String', groupNames: ['BrokenTV'], metadata: { ga: { value: 'tvChannel' } } },
+            { name: 'Player', type: 'Player', groupNames: ['BrokenTV'], metadata: { ga: { value: 'tvTransport' } } },
             { name: 'Switch', type: 'Switch', metadata: { ga: { value: 'SWITCH' } } }
           ])
       });
