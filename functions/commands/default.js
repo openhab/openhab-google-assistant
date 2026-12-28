@@ -14,6 +14,7 @@ const ackSupported = [
 // a waiting request occupies a function instance, so user config must not set this freely
 const MAX_STATE_WAIT_SECONDS = 10;
 
+const { describeError } = require('../utilities.js');
 const findDeviceType = require('../deviceMatcher').findDeviceType;
 const { ERROR_CODES, CHALLENGE_TYPES, GoogleAssistantError } = require('../googleErrorCodes.js');
 
@@ -282,7 +283,7 @@ class DefaultCommand {
           });
         })
         .catch((error) => {
-          console.error(`openhabGoogleAssistant - ${this.type}: ERROR ${JSON.stringify(error)}`);
+          console.error(`openhabGoogleAssistant - ${this.type}: ERROR ${describeError(error)}`);
           commandsResponse.push({
             ids: [device.id],
             status: 'ERROR',

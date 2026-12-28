@@ -18,6 +18,7 @@
  * @author Michael Krug - Rework
  *
  */
+const { describeError } = require('./utilities.js');
 const findDeviceType = require('./deviceMatcher').findDeviceType;
 const findCommandHandler = require('./commandMatcher').findCommandHandler;
 const { ERROR_CODES, GoogleAssistantError } = require('./googleErrorCodes');
@@ -130,7 +131,7 @@ class OpenHAB {
             discoveredDevicesList.push(DeviceType.getMetadata(item));
           }
         } catch (error) {
-          console.error(`openhabGoogleAssistant - handleSync - skipping ${item.name}:`, error);
+          console.error(`openhabGoogleAssistant - handleSync - skipping ${item.name}: ${describeError(error)}`);
         }
       });
       return { devices: discoveredDevicesList };
@@ -169,7 +170,7 @@ class OpenHAB {
           };
         })
         .catch((error) => {
-          console.error(`openhabGoogleAssistant - handleQuery - getItem: ERROR ${JSON.stringify(error)}`);
+          console.error(`openhabGoogleAssistant - handleQuery - getItem: ERROR ${describeError(error)}`);
           let errorCode = error.errorCode || ERROR_CODES.DEVICE_OFFLINE;
           if (error.statusCode === 401) {
             errorCode = ERROR_CODES.AUTH_EXPIRED;

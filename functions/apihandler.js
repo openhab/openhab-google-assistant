@@ -18,6 +18,8 @@
  * @author Michael Krug - Rework
  *
  */
+const { describeError } = require('./utilities.js');
+
 const REQUEST_TIMEOUT_MS = 10000;
 
 class ApiHandler {
@@ -95,7 +97,7 @@ class ApiHandler {
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
       });
     } catch (error) {
-      console.error(`openhabGoogleAssistant - getItem: ERROR ${JSON.stringify(error)}`);
+      console.error(`openhabGoogleAssistant - getItem: ERROR ${describeError(error)}`);
       // fetch (unlike the old http.request) refuses the Fetch Standard's forbidden ports (e.g. 6000, 6667)
       if (error.cause?.message === 'bad port') {
         throw { statusCode: 400, message: `getItem - port ${options.port} is not allowed by fetch: ${options.path}` };
@@ -139,7 +141,7 @@ class ApiHandler {
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
       });
     } catch (error) {
-      console.error(`openhabGoogleAssistant - sendCommand: ERROR ${JSON.stringify(error)}`);
+      console.error(`openhabGoogleAssistant - sendCommand: ERROR ${describeError(error)}`);
       if (error.cause?.message === 'bad port') {
         throw {
           statusCode: 400,

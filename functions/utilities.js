@@ -20,6 +20,18 @@
 
 module.exports = {
   /**
+   * Allowlist only: messages, headers and whole objects may carry tokens and are never logged.
+   * @param {object} error
+   * @returns {string}
+   */
+  describeError: (error) =>
+    JSON.stringify({
+      name: error?.name,
+      errorCode: error?.errorCode,
+      statusCode: error?.statusCode,
+      code: error?.code ?? error?.cause?.code
+    }),
+  /**
    * @param {number} value temperature in Fahrenheit
    * @returns {number} temperature value converted to Celsius
    */
