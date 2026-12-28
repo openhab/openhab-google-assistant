@@ -153,10 +153,10 @@ class OpenHAB {
               `Device type not found for item: ${item.type} ${item.name}`
             );
           }
-          if (item.state === 'NULL' && !DeviceType.supportedMembers.length) {
+          if (['NULL', 'UNDEF'].includes(item.state) && !DeviceType.supportedMembers.length) {
             throw new GoogleAssistantError(
               ERROR_CODES.DEVICE_NOT_READY,
-              `Item state is NULL: ${item.type} ${item.name}`
+              `Item state is ${item.state}: ${item.type} ${item.name}`
             );
           }
           const states = DeviceType.getState(item);

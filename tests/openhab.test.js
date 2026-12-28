@@ -554,6 +554,19 @@ describe('OpenHAB', () => {
       expect(result.devices.Item.errorCode).toBe('authExpired');
       jest.restoreAllMocks();
     });
+
+    test('handleQuery reports an UNDEF item as not ready', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const openHAB = new OpenHAB({
+        getItem: () =>
+          Promise.resolve({ name: 'Item', type: 'Switch', state: 'UNDEF', metadata: { ga: { value: 'SWITCH' } } })
+      });
+
+      const result = await openHAB.handleQuery([{ id: 'Item' }]);
+
+      expect(result.devices.Item.errorCode).toBe('deviceNotReady');
+      jest.restoreAllMocks();
+    });
   });
 
   describe('onExecute', () => {

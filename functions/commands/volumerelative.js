@@ -37,6 +37,9 @@ class VolumeRelative extends DefaultCommand {
       }
     }
     const level = parseInt(state) + params.relativeSteps;
+    if (isNaN(level)) {
+      throw new GoogleAssistantError(ERROR_CODES.DEVICE_NOT_READY, `Current volume is unknown: ${state}`);
+    }
     return (level < 0 ? 0 : level > 100 ? 100 : level).toString();
   }
 
