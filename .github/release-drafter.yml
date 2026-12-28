@@ -15,9 +15,9 @@ categories:
   - title: '📖 Documentation'
     labels:
       - 'documentation'
-sort-by: 'merged_at'
+sort-by: 'date'
 sort-direction: 'descending'
-change-template: '- $TITLE ([#$NUMBER]($URL)) @$AUTHOR'
+change-template: '- $CHANGE_TITLE ([$CHANGE_REFERENCE]($CHANGE_URL)) @$CHANGE_AUTHOR'
 no-changes-template: '- No changes'
 template: |
   ## Changes
