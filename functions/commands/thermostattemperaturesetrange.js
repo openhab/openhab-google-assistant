@@ -31,10 +31,12 @@ class ThermostatTemperatureSetRange extends DefaultCommand {
       this.validateRange(params, item);
       const states = { ...Thermostat.getState(item), [HIGH]: params[HIGH], [LOW]: params[LOW] };
 
+      const writes = this.getWrites(device, params, item);
+
       const ackResponse = this.handleAuthAck(device, challenge, states);
       if (ackResponse) return ackResponse;
 
-      for (const [itemName, value] of this.getWrites(device, params, item)) {
+      for (const [itemName, value] of writes) {
         await apiHandler.sendCommand(itemName, value);
       }
       return { ids: [device.id], status: 'SUCCESS', states: { ...states, online: true } };
@@ -69,16 +71,20 @@ class ThermostatTemperatureSetRange extends DefaultCommand {
    * @returns {Array<[string, string]>} item and value pairs, in the order they have to be written
    */
   static getWrites(device, params, item) {
-    let writes = [HIGH, LOW].map((name) => {
+    const [high, low] = [HIGH, LOW].map((name) => {
       const itemName = this.requireMember(device, name, `Thermostat has no ${name} member configured`);
       const value = Thermostat.useFahrenheit(item) ? convertCelsiusToFahrenheit(params[name]) : params[name];
       return [itemName, value.toString()];
     });
 
-    // moving the range below the current one has to start with the low value, or the two would cross
-    if (params[HIGH] <= Thermostat.getState(item)[LOW]) {
-      writes.reverse();
+    // compare what is actually written: rounding to Fahrenheit can collapse a narrow range
+    if (Number(high[1]) <= Number(low[1])) {
+      throw new GoogleAssistantError(ERROR_CODES.RANGE_TOO_CLOSE, 'Setpoint range is too close to adjust');
     }
+
+    // moving the range below the current one has to start with the low value, or the two would cross
+    const currentLow = parseFloat(item.members?.find((m) => m.name === low[0])?.state);
+    let writes = Number(high[1]) <= currentLow ? [low, high] : [high, low];
 
     if (device.customData?.checkState) {
       writes = writes.filter(([itemName, value]) => {

@@ -35,6 +35,23 @@ describe('ThermostatTemperatureSetRange Command', () => {
     ]);
   });
 
+  const fahrenheit = (low, high) => {
+    const item = thermostat({ useFahrenheit: true });
+    item.members = [member('High', HIGH, high), member('Low', LOW, low)];
+    return item;
+  };
+
+  test('getWrites rejects a range that rounds to one Fahrenheit value', () => {
+    expect(() => Command.getWrites(device, range(20.3, 20.8), fahrenheit('60', '75'))).toThrow('too close');
+  });
+
+  test('getWrites orders by the rounded values, so they never meet in between', () => {
+    expect(Command.getWrites(device, range(18, 20.2), fahrenheit('68', '75'))).toStrictEqual([
+      ['Low', '64'],
+      ['High', '68']
+    ]);
+  });
+
   test('getWrites requires both members', () => {
     expect(() => Command.getWrites({ id: 'Thermostat' }, range(18, 20), thermostat())).toThrow('member configured');
   });
