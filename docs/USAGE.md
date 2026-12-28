@@ -417,7 +417,7 @@ The `Switch` and the `Group` configuration support the following configuration p
 - `ackNeeded=true` will request an acknowledgement before performing an action.
 - `pinNeeded="1234"` will request and check the configured PIN before performing an action.
 - `pinOnDisarmOnly=true` will enforce the PIN on disarming only. Arming will be done without the PIN.
-- `waitForStateChange=0` defines the number of seconds to wait for the security system state to update before checking that the arm/disarm was successful. Defaults to 0 if not specified.
+- `waitForStateChange=0` defines the number of seconds to wait for the security system state to update before checking that the arm/disarm was successful. Defaults to 0 if not specified. Values above 10 are capped at 10.
 
 When configured as a group, you can add arm levels as well as report errors and get details of zones causing the system to not arm.
 
