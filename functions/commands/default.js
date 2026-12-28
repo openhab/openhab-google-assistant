@@ -11,6 +11,9 @@ const ackSupported = [
   'action.devices.commands.TemperatureRelative'
 ];
 
+// a waiting request occupies a function instance, so user config must not set this freely
+const MAX_STATE_WAIT_SECONDS = 10;
+
 const findDeviceType = require('../deviceMatcher').findDeviceType;
 const { ERROR_CODES, CHALLENGE_TYPES, GoogleAssistantError } = require('../googleErrorCodes.js');
 
@@ -174,7 +177,7 @@ class DefaultCommand {
   }
 
   static getDelayPromise(device) {
-    const secondsToWait = device.customData?.waitForStateChange || 0;
+    const secondsToWait = Math.min(device.customData?.waitForStateChange || 0, MAX_STATE_WAIT_SECONDS);
     if (secondsToWait === 0) {
       return Promise.resolve();
     }
