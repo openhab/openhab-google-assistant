@@ -48,6 +48,14 @@ describe('OpenHAB', () => {
         payload: payload
       });
     });
+
+    test('onSync reports an expired login', async () => {
+      const openHAB = new OpenHAB({ getItems: () => Promise.reject({ statusCode: 401 }) });
+
+      const result = await openHAB.onSync({ requestId: '1' }, {});
+
+      expect(result.payload.errorCode).toBe('authExpired');
+    });
   });
 
   describe('handleSync', () => {
@@ -536,6 +544,16 @@ describe('OpenHAB', () => {
         }
       });
     });
+
+    test('handleQuery reports an expired login', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const openHAB = new OpenHAB({ getItem: () => Promise.reject({ statusCode: 401 }) });
+
+      const result = await openHAB.handleQuery([{ id: 'Item' }]);
+
+      expect(result.devices.Item.errorCode).toBe('authExpired');
+      jest.restoreAllMocks();
+    });
   });
 
   describe('onExecute', () => {
@@ -953,6 +971,18 @@ describe('OpenHAB', () => {
         ['High', String(high)],
         ['Low', String(low)]
       ]);
+    });
+
+    test('handleExecute reports an expired login', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const openHAB = new OpenHAB({ sendCommand: () => Promise.reject({ statusCode: 401 }) });
+
+      const result = await openHAB.handleExecute([
+        { devices: [{ id: 'Item' }], execution: [{ command: 'action.devices.commands.OnOff', params: { on: true } }] }
+      ]);
+
+      expect(result.commands[0].errorCode).toBe('authExpired');
+      jest.restoreAllMocks();
     });
   });
 });

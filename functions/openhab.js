@@ -50,8 +50,8 @@ class OpenHAB {
 
     this.setTokenFromHeader(headers);
 
-    const payload = await this.handleSync().catch(() => ({
-      errorCode: ERROR_CODES.ACTION_NOT_AVAILABLE,
+    const payload = await this.handleSync().catch((error) => ({
+      errorCode: error?.statusCode === 401 ? ERROR_CODES.AUTH_EXPIRED : ERROR_CODES.ACTION_NOT_AVAILABLE,
       status: 'ERROR',
       devices: []
     }));
@@ -171,7 +171,9 @@ class OpenHAB {
         .catch((error) => {
           console.error(`openhabGoogleAssistant - handleQuery - getItem: ERROR ${JSON.stringify(error)}`);
           let errorCode = error.errorCode || ERROR_CODES.DEVICE_OFFLINE;
-          if (error.statusCode === 404) {
+          if (error.statusCode === 401) {
+            errorCode = ERROR_CODES.AUTH_EXPIRED;
+          } else if (error.statusCode === 404) {
             errorCode = ERROR_CODES.DEVICE_NOT_FOUND;
           } else if (error.statusCode === 406) {
             errorCode = ERROR_CODES.DEVICE_NOT_READY;

@@ -289,11 +289,13 @@ class DefaultCommand {
             errorCode:
               typeof error.errorCode === 'string'
                 ? error.errorCode
-                : error.statusCode === 404
-                  ? ERROR_CODES.DEVICE_NOT_FOUND
-                  : error.statusCode === 400
-                    ? ERROR_CODES.NOT_SUPPORTED
-                    : ERROR_CODES.DEVICE_OFFLINE,
+                : error.statusCode === 401
+                  ? ERROR_CODES.AUTH_EXPIRED
+                  : error.statusCode === 404
+                    ? ERROR_CODES.DEVICE_NOT_FOUND
+                    : error.statusCode === 400
+                      ? ERROR_CODES.NOT_SUPPORTED
+                      : ERROR_CODES.DEVICE_OFFLINE,
             ...(error.debugString && { debugString: error.debugString })
           });
         });
