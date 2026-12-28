@@ -15,7 +15,7 @@ This repository implements a Google Assistant Smart Home Action for OpenHAB, ena
 ### Prerequisites
 
 - Node.js >=22 (`engines.node` in `package.json`; CI uses Node.js 22.x)
-- npm 12.0.2 (pinned via `packageManager` in `package.json`)
+- npm 12.2.3 (pinned via `packageManager` in `package.json`)
 - Google Cloud SDK (for deployment)
 
 ### Essential Commands (Run in Order)
