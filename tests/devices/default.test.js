@@ -116,4 +116,39 @@ describe('Default Device', () => {
     const metadata = Device.getMetadata({ name: 'Item', metadata: { ga: { config: { inverted } } } });
     expect(metadata.customData.inverted).toBe(expected);
   });
+
+  test.each([
+    'ackNeeded',
+    'blocking',
+    'checkState',
+    'colorTemperatureInverted',
+    'discreteOnly',
+    'inverted',
+    'isRechargeable',
+    'ordered',
+    'orderedInputs',
+    'pinOnDisarmOnly',
+    'queryOnly',
+    'sceneReversible',
+    'supportsContinuousRotation',
+    'supportsDegrees',
+    'tfaAck',
+    'useFahrenheit'
+  ])('quoted %s is read as a boolean', (option) => {
+    const read = (value) => Device.getConfig({ metadata: { ga: { config: { [option]: value } } } })[option];
+
+    expect(read('true')).toBe(true);
+    expect(read('TRUE')).toBe(true);
+    expect(read('false')).toBe(false);
+    expect(read(true)).toBe(true);
+    expect(read(false)).toBe(false);
+  });
+
+  test('other text is left alone, except for inverted', () => {
+    const config = Device.getConfig({
+      metadata: { ga: { config: { ackNeeded: 'yes', inverted: 'yes', name: 'true', pinNeeded: '1234' } } }
+    });
+
+    expect(config).toStrictEqual({ ackNeeded: 'yes', inverted: false, name: 'true', pinNeeded: '1234' });
+  });
 });

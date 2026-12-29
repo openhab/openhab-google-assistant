@@ -664,5 +664,23 @@ describe('SecuritySystem Device', () => {
         }
       ]);
     });
+
+    test.each([
+      ['true', true],
+      ['TRUE', true],
+      ['false', false],
+      ['yes', false],
+      [undefined, false]
+    ])('zone with blocking %p reports blocking %p', (blocking, expected) => {
+      const zone = {
+        name: 'zone1',
+        type: 'Contact',
+        metadata: { ga: { value: 'securitySystemZone', config: { blocking } } },
+        state: 'OPEN'
+      };
+      const device = { name: 'alarm', members: [zone] };
+
+      expect(Device.getStatusReport(device, Device.getMembers(device))[0].blocking).toBe(expected);
+    });
   });
 });
