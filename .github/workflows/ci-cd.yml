@@ -111,15 +111,15 @@ jobs:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
 
       - name: Deploy to Google Cloud Functions
-        uses: google-github-actions/deploy-cloud-functions@b418957976ca9302f13bf31bd06aa0256b8263e1 # v2.1.0
+        uses: google-github-actions/deploy-cloud-functions@ab10d6b9be21630aafc15ced4c464c16cd6640d6 # v4.0.0
         with:
           name: ${{ github.event_name == 'release' && 'openhabGoogleAssistant' || 'openhabGoogleAssistant_test' }}
           runtime: nodejs22
           source_dir: ./functions
           entry_point: openhabGoogleAssistant
           region: us-central1
-          timeout: 180
-          memory_mb: 256MB
-          min_instances: 1
-          max_instances: 20
-          env_vars: OH_HOST=myopenhab.org,OH_PORT=443,OH_PATH=/rest/items/
+          service_timeout: 180s
+          memory: 256Mi
+          min_instance_count: 1
+          max_instance_count: 20
+          environment_variables: OH_HOST=myopenhab.org,OH_PORT=443,OH_PATH=/rest/items/
