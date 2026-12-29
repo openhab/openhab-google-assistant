@@ -64,6 +64,16 @@ Enable the APIs:
 gcloud services enable cloudfunctions.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com logging.googleapis.com --project=<PROJECT_ID>
 ```
 
+In new projects, the account that builds the function often lacks the permission to do so. Grant it to the default Compute Engine service account:
+
+```shell
+gcloud projects add-iam-policy-binding <PROJECT_ID> \
+  --member=serviceAccount:<PROJECT_NUMBER>-compute@developer.gserviceaccount.com \
+  --role=roles/cloudbuild.builds.builder
+```
+
+You find the project number with `gcloud projects describe <PROJECT_ID>`.
+
 Deploy from the repository root:
 
 ```shell
@@ -115,13 +125,13 @@ The console also asks for a name, device types and an app icon. You don't need t
 1. In the Google Home app, signed in with the same Google account, [link a service](https://support.google.com/googlehome/answer/9159862) and pick your integration. Test integrations are marked `[test]`.
 1. Sign in to your openHAB Cloud instance and allow access.
 
-To let another Google account test the integration, give it access to the Google Cloud project.
+To let another Google account test the integration, give it access to the Google Cloud project. That account then has to open the integration in the Developer Console and start a test itself, before the integration shows up in its Google Home app.
 
 After changing item metadata, say "Hey Google, sync my devices".
 
 ## Maintaining the official integration
 
-The [CI/CD workflow](.github/workflows/ci-cd.yml) deploys from Git:
+The CI/CD workflow deploys from Git:
 
 | Trigger | Deploys |
 | --- | --- |
