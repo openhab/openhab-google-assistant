@@ -114,6 +114,11 @@ class Humidifier extends DefaultDevice {
       }
     }
 
+    // OnOff commands are inverted too, so the reported state has to match
+    if (config.inverted === true && 'on' in state) {
+      state.on = !state.on;
+    }
+
     return state;
   }
 

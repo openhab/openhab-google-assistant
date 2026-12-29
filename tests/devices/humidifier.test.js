@@ -492,4 +492,29 @@ describe('Humidifier Device', () => {
       { name: 'humidifierFanSpeed', types: ['Number', 'Dimmer'] }
     ]);
   });
+
+  test.each([
+    ['Switch', 'ON', false],
+    ['Switch', 'OFF', true],
+    ['Dimmer', '60', false],
+    ['Dimmer', '0', true]
+  ])('inverted %s humidifier with state %s reports on=%s', (type, state, on) => {
+    const item = { type, state, metadata: { ga: { value: 'HUMIDIFIER', config: { inverted: true } } } };
+
+    expect(Device.getState(item).on).toBe(on);
+  });
+
+  test('inverted group humidifier inverts the power member only', () => {
+    const member = (name, type, value, state) => ({ name, type, state, metadata: { ga: { value } } });
+    const item = {
+      type: 'Group',
+      metadata: { ga: { value: 'HUMIDIFIER', config: { inverted: true } } },
+      members: [
+        member('power', 'Switch', 'humidifierPower', 'ON'),
+        member('setpoint', 'Number', 'humidifierHumiditySetpoint', '60')
+      ]
+    };
+
+    expect(Device.getState(item)).toStrictEqual({ on: false, humiditySetpointPercent: 60 });
+  });
 });
