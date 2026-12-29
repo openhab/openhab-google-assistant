@@ -77,8 +77,8 @@ class Humidifier extends DefaultDevice {
       if (itemType === 'Switch') {
         state.on = item.state === 'ON';
       } else if (itemType === 'Dimmer' || itemType === 'Number') {
-        const itemState = Math.round(parseFloat(item.state));
-        state.on = itemState > 0;
+        // not rounded: on a 0.0-1.0 item (maxHumidity=1) every setpoint below 0.5 would read as off
+        state.on = parseFloat(item.state) > 0;
         const maxHumidity = parseInt(config.maxHumidity) || 100;
         state.humiditySetpointPercent = Math.round(parseFloat(item.state) * (100 / maxHumidity));
       }

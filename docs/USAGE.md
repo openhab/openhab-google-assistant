@@ -35,6 +35,7 @@ This documentation refers to release [v5.3.0](https://github.com/openhab/openhab
 - Group shutters with a Dimmer or Number position now report the position they were set to
 - Stop on a group shutter now stops the `Rollershutter` position item, and is reported as not supported for other position items
 - Single Dimmer and Number humidifiers now apply `maxHumidity` to the reported setpoint
+- Single humidifiers with a small `maxHumidity` scale are no longer reported as off at low setpoints
 
 ### v5.3.0
 
@@ -614,7 +615,7 @@ Google Commands: "_Hey Google, turn on the humidifier_", "_Hey Google, set humid
 ```shell
 // Simple humidifier
 Switch { ga="Humidifier" }
-Dimmer { ga="Humidifier" [ maxHumidity=1 ] }
+Number { ga="Humidifier" [ maxHumidity=1 ] }
 
 // Advanced humidifier with humidity control and fan speed
 Group  humidifierGroup { ga="Humidifier" [ humidityRange="30,80", fanSpeeds="low=Low:Slow,high=High:Fast", maxHumidity=100 ] }

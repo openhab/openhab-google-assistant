@@ -523,4 +523,14 @@ describe('Humidifier Device', () => {
 
     expect(Device.getState(item).humiditySetpointPercent).toBe(40);
   });
+
+  test('a 0.0-1.0 item with a low setpoint is on', () => {
+    const item = {
+      type: 'Number',
+      state: '0.4',
+      metadata: { ga: { value: 'HUMIDIFIER', config: { maxHumidity: 1 } } }
+    };
+
+    expect(Device.getState(item)).toStrictEqual({ on: true, humiditySetpointPercent: 40 });
+  });
 });
