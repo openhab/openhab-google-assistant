@@ -2,16 +2,16 @@
 layout: documentation
 title: Google Assistant
 source: https://github.com/openhab/openhab-google-assistant/blob/main/docs/USAGE.md
-description: "Google Assistant is Google's virtual personal assistant and uses Actions on Google as the platform for \"Actions\" (software applications) to extend the functionality of the Google Assistant."
+description: "Control your openHAB smart home with Google Assistant and the Google Home app."
 ---
 
 # Google Assistant Action
 
-Google Assistant is Google’s virtual personal assistant and uses Actions on Google as the platform for "Actions" (software applications) to extend the functionality of the Google Assistant. Users engage Google Assistant in conversation to get things done, like controlling their devices and things at home. You can use the officially certified openHAB Action for Google Assistant to easily manage and control your smart home by conversational experiences between you and your openHAB smart home powered by voiced commands.
+Google Assistant is Google’s virtual personal assistant. With the officially certified openHAB integration for Google Home you can control the devices of your openHAB smart home by voice or with the Google Home app.
 
-This guide describes step by step how to use the [openHAB Google Assistant Smart Home Action](https://assistant.google.com/services/a/uid/000000f5c61c627e?hl=en-US&source=web). The openHAB Action links your openHAB setup through the [myopenHAB.org](https://www.myopenhab.org) cloud service to the Google Assistant platform (for technical insights, please refer to this [guide](https://github.com/openhab/openhab-google-assistant/blob/master/README.md) to read more about setup options and development information).
+This guide describes step by step how to use the openHAB Google Assistant integration. It links your openHAB setup through the [myopenHAB.org](https://www.myopenhab.org) cloud service to the Google Assistant platform (for technical insights, please refer to this [guide](https://github.com/openhab/openhab-google-assistant/blob/main/README.md) to read more about setup options and development information).
 
-With the Action you can voice control your openHAB items and it supports lights, plugs, switches, thermostats and many more. The openHAB Action comes with multiple language support like English, German or French language.
+With the integration you can voice control your openHAB items and it supports lights, plugs, switches, thermostats and many more. It comes with multiple language support like English, German or French language.
 
 ::: tip Note
 Please be aware that the graphical user interface in the Google Home app or on Google Nest devices may not fully support interaction with some of the supported device types. We cannot influence this and rely on Google to implement user interfaces for more devices. Nevertheless, interaction via voice or in writing with Google Assistant should always work.
@@ -125,7 +125,7 @@ More information can be found in the corresponding [docs page](https://www.openh
 
 ## Item Configuration
 
-To expose [items](https://www.openhab.org/docs/concepts/items.html) to Google Assistent you will need to add [metadata](https://www.openhab.org/docs/concepts/items.html#item-metadata) in the `ga` namespace.
+To expose [items](https://www.openhab.org/docs/concepts/items.html) to Google Assistant you will need to add [metadata](https://www.openhab.org/docs/concepts/items.html#item-metadata) in the `ga` namespace.
 
 _Hint: The value of `ga` is **not** case-sensitive._
 
@@ -153,7 +153,7 @@ Switch { ga="Switch" [ inverted=false ] }
 | **Device Type** | [Light](https://developers.home.google.com/cloud-to-cloud/guides/light) |
 | **Supported Traits** | [OnOff](https://developers.home.google.com/cloud-to-cloud/traits/onoff), [ColorSetting](https://developers.home.google.com/cloud-to-cloud/traits/colorsetting), [Brightness](https://developers.home.google.com/cloud-to-cloud/traits/brightness) (depending on used item type) |
 | **Supported Items** | Switch, Dimmer, Color |
-| **Configuration** | (optional) `inverted=true/false`<br>(optional) `checkState=true/false`<br>(optional) `colorTemperatureRange="minK,maxK"` |
+| **Configuration** | (optional) `inverted=true/false` (Switch items only)<br>(optional) `checkState=true/false`<br>(optional) `colorTemperatureRange="minK,maxK"` |
 
 ```shell
 Switch { ga="Light" [ inverted=true ] }
@@ -216,11 +216,12 @@ Color colorItem2             (colorItems)
 |---|---|
 | **Device Type** | [Light](https://developers.home.google.com/cloud-to-cloud/guides/light) |
 | **Supported Traits** | [Modes](https://developers.home.google.com/cloud-to-cloud/traits/modes) |
-| **Supported Items** | Switch, Dimmer, Number, String, Color, Rollershutter, Player (static modes)<br>Group with `modesCurrentMode` and `modesSettings` members (dynamic modes) |
+| **Supported Items** | Switch, Number, String, Rollershutter, Player (static modes)<br>Group with `modesCurrentMode` and `modesSettings` members (dynamic modes) |
 | **Configuration** | (required) `mode="ModeName,ModeAlias"`<br>(required) `settings="value1=Name1:Synonym1,value2=Name2"` _(static)_ or `modesSettings` member _(dynamic)_<br>(optional) `lang="en"`<br>(optional) `ordered=true/false` |
 
-Any item with `ga="Light"` extended with `mode` and `settings` configuration options will present a Light device with the [Modes](https://developers.home.google.com/cloud-to-cloud/traits/modes) trait.
+A supported item with `ga="Light"` extended with `mode` and `settings` configuration options will present a Light device with the [Modes](https://developers.home.google.com/cloud-to-cloud/traits/modes) trait.
 The item's state value is used directly as the mode setting key when executing a command.
+Dimmer and Color items can't be used for modes, as they are always exposed as dimmable or color lights.
 
 `mode` is a comma-separated list of names for the mode — the first entry is the mode key used internally, any additional entries are treated as synonyms.
 `settings` is a comma-separated list of `value=Name:Synonym` pairs, where `value` is the raw state value sent to/read from the openHAB item.
@@ -228,13 +229,13 @@ The item's state value is used directly as the mode setting key when executing a
 For Group-based lights with dynamic mode settings (where available modes are read from an openHAB item at runtime), use a Group with a `modesSettings` string member encoding the available settings, and a `modesCurrentMode` member holding the current setting.
 
 ```shell
-# Static modes: item state maps directly to a mode setting value
+// Static modes: item state maps directly to a mode setting value
 String lightModeItem { ga="Light" [ mode="LightEffect,Effect", settings="1=Relax:Warm,2=Focus:Cool,3=Party:RGB", lang="en" ] }
 
-# Dynamic modes: settings are read from a group member at runtime
+// Dynamic modes: settings are read from a group member at runtime
 Group  lightGroup { ga="Light" [ mode="LightEffect,Effect", lang="en" ] }
 String currentModeItem (lightGroup) { ga="modesCurrentMode" }
-String settingsItem    (lightGroup) { ga="modesSettings" }  # state e.g. "1=Relax:Warm,2=Focus:Cool"
+String settingsItem    (lightGroup) { ga="modesSettings" }  // state e.g. "1=Relax:Warm,2=Focus:Cool"
 ```
 
 ### Scene
@@ -407,7 +408,7 @@ See `SecuritySystem as Group` for explanation on the configuration options.
 Google Command: "_Hey Google, arm House Alarm_" OR "_Hey Google, disarm House Alarm_".
 
 ```shell
-Switch houseAlarm "House Alarm" { ga="SecuritySystem", pinNeeded="1234" }
+Switch houseAlarm "House Alarm" { ga="SecuritySystem" [ pinNeeded="1234" ] }
 ```
 
 ### SecuritySystem as Group with advanced functionality
@@ -450,7 +451,7 @@ Switch  alarmArmed            (gHouseAlarm) { ga="securitySystemArmed" }
 String  alarmArmLevel         (gHouseAlarm) { ga="securitySystemArmLevel" }
 Switch  alarmTrouble          (gHouseAlarm) { ga="securitySystemTrouble" }
 String  alarmTroubleErrorCode (gHouseAlarm) { ga="securitySystemTroubleCode" }
-Contact frontDoorSensor       (gHouseAlarm) { ga="securitySystemZone" [ zoneType="OpenClose", blocking="true" ] }
+Contact frontDoorSensor       (gHouseAlarm) { ga="securitySystemZone" [ zoneType="OpenClose", blocking=true ] }
 ```
 
 ### Camera
@@ -504,7 +505,7 @@ Player transportItem   (tvGroup) { ga="tvTransport" }
 | | |
 |---|---|
 | **Device Type** | [Fan](https://developers.home.google.com/cloud-to-cloud/guides/fan), [Hood](https://developers.home.google.com/cloud-to-cloud/guides/hood), [AirPurifier](https://developers.home.google.com/cloud-to-cloud/guides/airpurifier) |
-| **Supported Traits** | [OnOff](https://developers.home.google.com/cloud-to-cloud/traits/OnOff), [FanSpeed](https://developers.home.google.com/cloud-to-cloud/traits/fanspeed) (depending on used item type) |
+| **Supported Traits** | [OnOff](https://developers.home.google.com/cloud-to-cloud/traits/onoff), [FanSpeed](https://developers.home.google.com/cloud-to-cloud/traits/fanspeed) (depending on used item type) |
 | **Supported Items** | Switch (no speed control), Dimmer, Number |
 | **Configuration** | (optional) `checkState=true/false`<br>(optional) `fanSpeeds="0=away:zero,50=default:standard:one,100=high:two"`<br>(optional) `lang="en"`<br>(optional) `ordered=true/false` |
 
@@ -519,11 +520,11 @@ You are also able to define the language of those aliases.
 The option `ordered` will tell the system that your list is ordered and you will then be able to also say "faster" or "slower" and Google will use the next or previous speed.
 
 ```shell
-Dimmer { ga="Fan" [ fanSpeeds="0=away:zero,50=default:standard:one,100=high:two", lang="en", ordered=true ] } # Using specific percentage values for the speed
-Switch { ga="Hood" } # No speed control - only on/off
-Dimmer { ga="AirPurifier" } # Using percentage values for the speed
-Dimmer { ga="AirPurifier" [ fanSpeeds="0=away:zero,1=low:one,2=medium:two,3=high:three,4=turbo:four", lang="en", ordered=true ] } # Using specific speed modes/values, which differ from percentage
-Switch { ga="AirPurifier" } # No speed control - only on/off
+Dimmer { ga="Fan" [ fanSpeeds="0=away:zero,50=default:standard:one,100=high:two", lang="en", ordered=true ] } // Using specific percentage values for the speed
+Switch { ga="Hood" } // No speed control - only on/off
+Dimmer { ga="AirPurifier" } // Using percentage values for the speed
+Dimmer { ga="AirPurifier" [ fanSpeeds="0=away:zero,1=low:one,2=medium:two,3=high:three,4=turbo:four", lang="en", ordered=true ] } // Using specific speed modes/values, which differ from percentage
+Switch { ga="AirPurifier" } // No speed control - only on/off
 ```
 
 ### Fan, Hood, AirPurifier (extended control options)
@@ -576,7 +577,7 @@ Number humidityItem     (acunitGroup) { ga="thermostatHumidityAmbient" }
 Number setpointItem     (acunitGroup) { ga="thermostatTemperatureSetpoint" }
 Number setpointItemLow  (acunitGroup) { ga="thermostatTemperatureSetpointLow" }
 Number setpointItemHigh (acunitGroup) { ga="thermostatTemperatureSetpointHigh" }
-String modeItem         (acunitGroup) { ga="thermostatMode" }
+String thermostatModeItem (acunitGroup) { ga="thermostatMode" }
 ```
 
 ### Humidifier
@@ -586,7 +587,7 @@ String modeItem         (acunitGroup) { ga="thermostatMode" }
 | **Device Type** | [Humidifier](https://developers.home.google.com/cloud-to-cloud/guides/humidifier) |
 | **Supported Traits** | [OnOff](https://developers.home.google.com/cloud-to-cloud/traits/onoff) (all devices), [HumiditySetting](https://developers.home.google.com/cloud-to-cloud/traits/humiditysetting) (Dimmer/Number items and Groups with humidity setpoint), [FanSpeed](https://developers.home.google.com/cloud-to-cloud/traits/fanspeed) (Groups with fan speed member) |
 | **Supported Items** | Switch (on/off only), Dimmer, Number, or Group as `Humidifier` with the following members:<br>(optional) Switch as `humidifierPower`<br>(optional) Number or Dimmer as `humidifierHumiditySetpoint`<br>(optional) Number as `humidifierHumidityAmbient`<br>(optional) Number or Dimmer as `humidifierFanSpeed` |
-| **Configuration** | (optional) `inverted=true/false`<br>(optional) `checkState=true/false`<br>(optional) `maxHumidity=1-100`<br>(optional) `humidityRange="30,80"`<br>(optional) `fanSpeeds="low=Low:Slow,high=High:Fast"`<br>(optional) `ordered=true/false`<br>(optional) `lang="en"` |
+| **Configuration** | (optional) `checkState=true/false`<br>(optional) `maxHumidity=1-100`<br>(optional) `humidityRange="30,80"`<br>(optional) `fanSpeeds="low=Low:Slow,high=High:Fast"`<br>(optional) `ordered=true/false`<br>(optional) `lang="en"` |
 
 For simple humidifiers, you can use:
 
@@ -602,11 +603,11 @@ For advanced functionality, use a Group with specific members.
 Google Commands: "_Hey Google, turn on the humidifier_", "_Hey Google, set humidifier to 60 percent_" (Dimmer/Number/Group only), "_Hey Google, set humidifier fan speed to high_" (Group with fan speed only).
 
 ```shell
-# Simple humidifier
+// Simple humidifier
 Switch { ga="Humidifier" }
 Dimmer { ga="Humidifier" [ maxHumidity=1 ] }
 
-# Advanced humidifier with humidity control and fan speed
+// Advanced humidifier with humidity control and fan speed
 Group  humidifierGroup { ga="Humidifier" [ humidityRange="30,80", fanSpeeds="low=Low:Slow,high=High:Fast", maxHumidity=100 ] }
 Switch humidifierPowerItem     (humidifierGroup) { ga="humidifierPower" }
 Number humidifierSetpointItem  (humidifierGroup) { ga="humidifierHumiditySetpoint" }
@@ -639,8 +640,8 @@ For devices with separate items for position and rotation control:
 
 ```shell
 Group blindsGroup { ga="Blinds" }
-  Rollershutter blindsPosition  { ga="shutterPosition" }
-  Number        blindsRotation  { ga="shutterRotation" }
+Rollershutter blindsPosition  (blindsGroup) { ga="shutterPosition" }
+Number        blindsRotation  (blindsGroup) { ga="shutterRotation" }
 ```
 
 **Voice Commands:**
@@ -661,32 +662,32 @@ The rotation trait supports the following optional configuration parameters:
 - `supportsDegrees=true/false` (default: true) - Enable degree-based control (percentage is always supported)
   - Set to `false` if you only want percentage-based control without degree conversion
 - `supportsContinuousRotation=true/false` (default: false) - Enable continuous rotation beyond limits
-- `rotationDegreesRange="min,max"` (default: "0,90") - Rotation range in degrees as comma-separated values (only used when supportsDegrees is true)
+- `rotationDegreesRange="min,max"` (default: "0,90") - Rotation range in degrees as comma-separated values (only used when supportsDegrees is true). Use values from 0 to 360, negative degrees are not supported
 
 ::: tip Note
 openHAB items always store rotation as percentages (0-100). When `supportsDegrees=true`, the percentage is converted to/from degrees using the configured range for Google Assistant commands and state responses.
 :::
 
 ```shell
-Group shutterGroup { ga="Shutter" [ rotationDegreesRange="-45,45" ] }
-  Rollershutter shutterPosition  { ga="shutterPosition" }
-  Number        shutterRotation  { ga="shutterRotation" }
+Group shutterGroup { ga="Shutter" [ rotationDegreesRange="0,180" ] }
+Rollershutter shutterPosition (shutterGroup) { ga="shutterPosition" }
+Number        shutterRotation (shutterGroup) { ga="shutterRotation" }
 
-# Example with continuous rotation support
+// Example with continuous rotation support
 Group blindsGroup { ga="Blinds" [ supportsContinuousRotation=true, rotationDegreesRange="0,360" ] }
-  Rollershutter blindsCover     { ga="shutterPosition" }
-  Number        blindsRotation  { ga="shutterRotation" }
+Rollershutter blindsCover     (blindsGroup) { ga="shutterPosition" }
+Number        blindsRotation  (blindsGroup) { ga="shutterRotation" }
 
-# Example with percentage-only control (no degree conversion)
+// Example with percentage-only control (no degree conversion)
 Group awningGroup { ga="Awning" [ supportsDegrees=false ] }
-  Rollershutter awningPosition  { ga="shutterPosition" }
-  Dimmer        awningSlats     { ga="shutterRotation" }
+Rollershutter awningPosition  (awningGroup) { ga="shutterPosition" }
+Dimmer        awningSlats     (awningGroup) { ga="shutterRotation" }
 ```
 
 **Basic Examples:**
 
 ```shell
-# Simple devices (no rotation)
+// Simple devices (no rotation)
 Rollershutter { ga="Awning" }
 Rollershutter { ga="Blinds" [ inverted=true ] }
 Rollershutter { ga="Curtain" }
@@ -697,14 +698,14 @@ Rollershutter { ga="Pergola" }
 Rollershutter { ga="Shutter" }
 Rollershutter { ga="Window" }
 
-# Advanced devices with rotation support
+// Advanced devices with rotation support
 Group shutterGroup { ga="Shutter" }
-  Rollershutter ShutterPosition  { ga="shutterPosition" }
-  Number        ShutterTilt      { ga="shutterRotation" }
+Rollershutter ShutterPosition (shutterGroup) { ga="shutterPosition" }
+Number        ShutterTilt     (shutterGroup) { ga="shutterRotation" }
 
 Group blindsGroup { ga="Blinds" [ rotationDegreesRange="0,180" ] }
-  Rollershutter blindsPosition  { ga="shutterPosition" }
-  Rollershutter blindsSlats     { ga="shutterRotation" }
+Rollershutter blindsPosition  (blindsGroup) { ga="shutterPosition" }
+Rollershutter blindsSlats     (blindsGroup) { ga="shutterRotation" }
 ```
 
 ### Charger
@@ -844,22 +845,22 @@ In settings that map a value or key to names, like `fanSpeeds`, `fanModeSettings
 
 To ease setting up new devices you can add a room hint: `[ roomHint="Living Room" ]` or a structure hint: `[ structureHint="My Home" ]`.
 
-For devices supporting the `OnOff` trait, the attribute `[ queryOnly=true ]` can be configured.
-For devices supporting the `OpenClose` trait, the attributes `[ queryOnly=true, discreteOnly=true ]` can be configured.
+Devices based on a single Switch item that only support the `OnOff` trait (like Switch, Light or Outlet) can be configured with `[ queryOnly=true ]`.
+Awning, Blinds, Curtain, Door, Garage, Gate, Pergola, Shutter and Window devices can be configured with `[ queryOnly=true, discreteOnly=true ]`. Valve devices ignore both options.
 
 - `queryOnly` defaults to `false`. Is set to `true` for `Contact` items. Indicates if the device can only be queried for state information and cannot be controlled. Sensors that can only report open state should set this field to `true`.
-- `discreteOnly` defaults to `false`. When set to `true`, this indicates that the device must either be fully open or fully closed (that is, it does not support values between 0% and 100%). An example of such a device may be a valve.
+- `discreteOnly` defaults to `false`. When set to `true`, this indicates that the device must either be fully open or fully closed (that is, it does not support values between 0% and 100%).
 
 All device types support checking the current state before sending an updated state by a command. This can be enabled by setting `[ checkState=true ]` in the metadata. When this is enabled, the current state of the target item is queried and compared to the potential new state triggered by the command. If it is identical, a special error message is triggered and communicated to the user.
 
 ---
 
-NOTE: metadata is not available via paperUI in openHAB v2. Either you create your items via ".items" files, or you can:
+Besides `.items` files, you can add metadata in Main UI, or:
 
 - add metadata via console:
 
   ```shell
-  smarthome:metadata add BedroomLights ga Light
+  openhab:metadata add BedroomLights ga Light
   ```
 
 - add metadata using the REST API:
@@ -874,7 +875,7 @@ NOTE: metadata is not available via paperUI in openHAB v2. Either you create you
 
 ### Two-Factor-Authentication
 
-For some actions, Google recommends to use TFA (Two-Factor-Authentication) to prevent accidental or unauthorized triggers of sensitive actions. See [Two-factor authentication &nbsp;|&nbsp; Actions on Google Smart Home](https://developers.google.com/assistant/smarthome/develop/two-factor-authentication).
+For some actions, Google recommends to use TFA (Two-Factor-Authentication) to prevent accidental or unauthorized triggers of sensitive actions. See [Secondary user verification](https://developers.home.google.com/cloud-to-cloud/enhancements/secondary-user-verification).
 
 The openHAB Google Assistant integration supports both _ackNeeded_ and _pinNeeded_. You can use both types on all devices types and traits.
 
@@ -898,17 +899,7 @@ Put the PIN in quotes. Without quotes, it is read as a number and leading zeros 
 - Set up the voice-activated speaker or Android phone (version 6+) with your Google account.
 - Make sure you're the correct user.
 - Start the Google Home app on your phone.
-- Go to the settings part: `Home > Settings`.
-
-![openHAB Google App](images/Screenshot_1.png)
-
-- Press the `+ Add device` button in the Settings screen.
-
-![openHAB Google App](images/Screenshot_2.png)
-
-- Choose `Works with Google`
-
-![openHAB Google App](images/Screenshot_3.png)
+- Tap `Add`, then `Link app or service`, then `Works with Google`.
 
 - Search and select `openHAB`.
 
