@@ -14,7 +14,7 @@ This repository implements a Google Assistant Smart Home Action for OpenHAB, ena
 
 ### Prerequisites
 
-- Node.js >=22 (`engines.node` in `package.json`; CI uses Node.js 22.x)
+- Node.js >=22 (`engines.node` in `package.json`; CI uses Node.js 26.x)
 - npm 12.2.3 (pinned via `packageManager` in `package.json`)
 - Google Cloud SDK (for deployment)
 
@@ -147,7 +147,7 @@ The project uses a **registry-based command architecture** for managing Google A
 ### GitHub Workflows
 
 1. **Markdown Checks** (PRs only): Linting, spell check, grammar check
-2. **Unit Testing**: Node.js 22.x, install deps, lint, test with coverage
+2. **Unit Testing**: Node.js 26.x, install deps, lint, test with coverage
 3. **Code Analysis**: CodeQL security scanning
 4. **Deployment**: Auto-deploy to Google Cloud Functions on tags/releases
 
@@ -157,11 +157,11 @@ The project uses a **registry-based command architecture** for managing Google A
 2. `npm run lint` (ESLint validation)
 3. `npm run test-ci` (Jest with coverage)
 4. Coverage upload to artifacts
-5. Google Cloud Functions deployment (nodejs22 runtime)
+5. Google Cloud Functions deployment (nodejs26 runtime)
 
 ### Deployment Configuration
 
-- **Runtime**: nodejs22
+- **Runtime**: nodejs26
 - **Entry Point**: openhabGoogleAssistant
 - **Region**: us-central1
 - **Memory**: 256MB
