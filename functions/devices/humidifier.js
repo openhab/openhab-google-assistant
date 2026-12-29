@@ -115,8 +115,9 @@ class Humidifier extends DefaultDevice {
       }
     }
 
-    // OnOff commands are inverted too, so the reported state has to match
-    if ('on' in state) {
+    // OnOff commands are inverted too, so the reported state has to match.
+    // Not for single Dimmer and Number items: power and setpoint are one value there
+    if ('on' in state && itemType !== 'Dimmer' && itemType !== 'Number') {
       state.on = this.applyInverted(item, state.on);
     }
 

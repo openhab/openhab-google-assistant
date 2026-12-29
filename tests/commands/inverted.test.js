@@ -26,4 +26,21 @@ describe('inverted percentages in commands', () => {
   ])('%s fan speed %j sends %s', (type, params, value, itemType = 'Dimmer') => {
     expect(SetFanSpeed.convertParamsToValue(params, {}, device(type, itemType))).toBe(value);
   });
+
+  test.each([
+    ['Humidifier', 'Dimmer'],
+    ['Humidifier', 'Number'],
+    ['SpecialColorLight', 'Group']
+  ])('%s %s without a separate power value ignores inverted for on/off', (type, itemType) => {
+    expect(OnOff.convertParamsToValue({ on: true }, {}, device(type, itemType))).toBe('ON');
+  });
+
+  test.each([
+    [100, '0', 'maxSpeedReached'],
+    [0, '100', 'minSpeedReached']
+  ])('repeating %i%% on an inverted fan reports %s', (fanSpeedPercent, raw, errorCode) => {
+    expect(() => SetFanSpeed.checkCurrentState(raw, raw, { fanSpeedPercent })).toThrow(
+      expect.objectContaining({ errorCode })
+    );
+  });
 });

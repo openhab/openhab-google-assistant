@@ -11,7 +11,7 @@ Google Assistant is Google’s virtual personal assistant. With the officially c
 
 This guide describes step by step how to use the openHAB Google Assistant integration. It links your openHAB setup through the [myopenHAB.org](https://www.myopenhab.org) cloud service to the Google Assistant platform (for technical insights, please refer to this [guide](https://github.com/openhab/openhab-google-assistant/blob/main/README.md) to read more about setup options and development information).
 
-With the integration you can voice control your openHAB items and it supports lights, plugs, switches, thermostats and many more. It comes with multiple language support like English, German or French language.
+With the integration you can voice control your openHAB items, and it supports lights, plugs, switches, thermostats and many more. It comes with multiple language support like English, German or French language.
 
 ::: tip Note
 Please be aware that the graphical user interface in the Google Home app or on Google Nest devices may not fully support interaction with some of the supported device types. We cannot influence this and rely on Google to implement user interfaces for more devices. Nevertheless, interaction via voice or in writing with Google Assistant should always work.
@@ -31,7 +31,7 @@ This documentation refers to release [v5.3.0](https://github.com/openhab/openhab
 
 - `inverted=true` now also inverts the percentage of single Dimmer lights and single Dimmer or Number fans
 - Inverted devices now report the matching on/off and running states
-- `inverted` is now ignored for Color items
+- `inverted` is now ignored for Color items, single Dimmer or Number humidifiers, and special color lights without `lightPower`
 - Group shutters with a Dimmer or Number position now report the position they were set to
 - Stop on a group shutter now stops the `Rollershutter` position item, and is reported as not supported for other position items
 - Single Dimmer and Number humidifiers now apply `maxHumidity` to the reported setpoint
@@ -178,7 +178,7 @@ Color  { ga="Light" [ colorTemperatureRange="2000,9000" ] }
 | **Device Type** | [Light](https://developers.home.google.com/cloud-to-cloud/guides/light) |
 | **Supported Traits** | [OnOff](https://developers.home.google.com/cloud-to-cloud/traits/onoff), [ColorSetting](https://developers.home.google.com/cloud-to-cloud/traits/colorsetting), [Brightness](https://developers.home.google.com/cloud-to-cloud/traits/brightness) |
 | **Supported Items** | Group as `SpecialColorLight` with the following members:<br>(optional) Number or Dimmer as `lightBrightness`<br>(optional) Number or Dimmer as `lightColorTemperature`<br>(optional) Color as `lightColor`<br>(optional) Switch as `lightPower` |
-| **Configuration** | (optional) `inverted=true/false` (on/off only)<br>(optional) `colorUnit="percent/kelvin/mired"`<br>(optional) `checkState=true/false`<br>(optional) `colorTemperatureRange="minK,maxK"`<br>(optional) `colorTemperatureInverted=true/false` |
+| **Configuration** | (optional) `inverted=true/false` (`lightPower` only)<br>(optional) `colorUnit="percent/kelvin/mired"`<br>(optional) `checkState=true/false`<br>(optional) `colorTemperatureRange="minK,maxK"`<br>(optional) `colorTemperatureInverted=true/false` |
 
 **Important Hint:** If you want to use `lightColorTemperature`, you must either set `colorUnit` to `kelvin` or `mired` or define a `colorTemperatureRange`, because `colorUnit` defaults to `percent`.
 

@@ -52,15 +52,17 @@ class SetFanSpeed extends DefaultCommand {
     return states;
   }
 
-  static checkCurrentState(target, state) {
+  static checkCurrentState(target, state, params) {
     const targetNum = parseFloat(target);
     const stateNum = parseFloat(state);
 
     if (!isNaN(targetNum) && !isNaN(stateNum)) {
       if (Math.abs(targetNum - stateNum) < 1) {
+        // item values are reversed on inverted devices, the requested percentage is not
+        const percent = params?.fanSpeed ? stateNum : (params?.fanSpeedPercent ?? stateNum);
         let errorCode = ERROR_CODES.ALREADY_IN_STATE;
-        if (stateNum >= 100) errorCode = ERROR_CODES.MAX_SPEED_REACHED;
-        else if (stateNum <= 0) errorCode = ERROR_CODES.MIN_SPEED_REACHED;
+        if (percent >= 100) errorCode = ERROR_CODES.MAX_SPEED_REACHED;
+        else if (percent <= 0) errorCode = ERROR_CODES.MIN_SPEED_REACHED;
         throw new GoogleAssistantError(errorCode, 'Fan speed is already at the requested level');
       }
       return;

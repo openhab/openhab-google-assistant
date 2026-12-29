@@ -46,11 +46,22 @@ class OnOff extends DefaultCommand {
 
   static convertParamsToValue(params, _, device) {
     let on = params.on;
-    // a Color item holds power and brightness in one value, so it cannot be inverted
-    if (this.isInverted(device) && this.getDeviceType(device) !== 'ColorLight') {
+    if (this.isInverted(device) && !this.sharesPowerAndValue(device)) {
       on = !on;
     }
     return on ? 'ON' : 'OFF';
+  }
+
+  // power and value are one number here (except single Dimmer lights and fans, which invert both), so no inversion
+  static sharesPowerAndValue(device) {
+    const deviceType = this.getDeviceType(device);
+    if (deviceType === 'SpecialColorLight') {
+      return !('lightPower' in this.getMembers(device));
+    }
+    if (deviceType === 'Humidifier') {
+      return ['Dimmer', 'Number'].includes(this.getItemType(device));
+    }
+    return deviceType === 'ColorLight';
   }
 
   static getResponseStates(params) {

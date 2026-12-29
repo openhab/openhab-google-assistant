@@ -496,8 +496,8 @@ describe('Humidifier Device', () => {
   test.each([
     ['Switch', 'ON', false],
     ['Switch', 'OFF', true],
-    ['Dimmer', '60', false],
-    ['Dimmer', '0', true]
+    ['Dimmer', '60', true],
+    ['Number', '0', false]
   ])('inverted %s humidifier with state %s reports on=%s', (type, state, on) => {
     const item = { type, state, metadata: { ga: { value: 'HUMIDIFIER', config: { inverted: true } } } };
 

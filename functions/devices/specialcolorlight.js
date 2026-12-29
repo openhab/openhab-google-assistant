@@ -76,7 +76,7 @@ class SpecialColorLight extends DefaultDevice {
         case 'lightBrightness':
           state.brightness = Math.round(parseFloat(members[member].state)) || 0;
           if (!('lightPower' in members)) {
-            state.on = this.applyInverted(item, state.brightness > 0);
+            state.on = state.brightness > 0;
           }
           break;
         case 'lightColor':

@@ -16,13 +16,6 @@ describe('inverted devices report flipped states', () => {
       [member('lightPower', 'Switch', 'ON'), member('lightColor', 'Color', 'NULL')],
       'on'
     ],
-    [
-      'SPECIALCOLORLIGHT',
-      'Group',
-      'NULL',
-      [member('lightBrightness', 'Dimmer', '50'), member('lightColor', 'Color', 'NULL')],
-      'on'
-    ],
     ['TV', 'Group', 'NULL', [member('tvPower', 'Switch', 'ON')], 'on'],
     ['TV', 'Group', 'NULL', [member('tvMute', 'Switch', 'ON')], 'isMuted'],
     ['CHARGER', 'Group', 'NULL', [member('chargerCharging', 'Switch', 'ON')], 'isCharging']
@@ -51,5 +44,15 @@ describe('inverted devices report flipped states', () => {
     const item = { type, state, members, metadata: { ga: { value: ga, config: { inverted: true } } } };
 
     expect(findDeviceType(item).getState(item)[key]).toBe(percent);
+  });
+
+  test('a special color light without lightPower ignores inverted', () => {
+    const item = {
+      type: 'Group',
+      metadata: { ga: { value: 'SPECIALCOLORLIGHT', config: { inverted: true } } },
+      members: [member('lightBrightness', 'Dimmer', '80'), member('lightColor', 'Color', 'NULL')]
+    };
+
+    expect(findDeviceType(item).getState(item)).toMatchObject({ on: true, brightness: 80 });
   });
 });
