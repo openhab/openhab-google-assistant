@@ -909,13 +909,23 @@ Put the PIN in quotes. Without quotes, it is read as a number and leading zeros 
 - Set up the voice-activated speaker or Android phone (version 6+) with your Google account.
 - Make sure you're the correct user.
 - Start the Google Home app on your phone.
-- Tap `Add`, then `Link app or service`, then `Works with Google`.
+- Tap `+` at the top, then `Link app or service`.
+
+![openHAB Google App](images/Screenshot_1.png)
+
+- Choose `Works with Google`.
+
+![openHAB Google App](images/Screenshot_2.png)
 
 - Search and select `openHAB`.
 
-![openHAB Google App](images/Screenshot_4.png)
+![openHAB Google App](images/Screenshot_3.png)
 
 - Continue with linking your account.
+
+![openHAB Google App](images/Screenshot_4.png)
+
+- Agree to link your Google account with your openHAB account.
 
 ![openHAB Google App](images/Screenshot_5.png)
 
