@@ -15,7 +15,7 @@ class StartStop extends DefaultCommand {
     if (itemType === 'Contact') {
       throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'Contact items cannot be used with StartStop command');
     }
-    if (itemType === 'Rollershutter') {
+    if (itemType === 'Rollershutter' || 'shutterPosition' in this.getMembers(device)) {
       return params.start ? 'MOVE' : 'STOP';
     }
     let start = params.start;
@@ -26,6 +26,14 @@ class StartStop extends DefaultCommand {
   }
 
   static getItemName(device) {
+    const members = this.getMembers(device);
+    if ('shutterPosition' in members) {
+      // only Rollershutter items understand STOP
+      if ((device.customData?.shutterPositionItemType || 'Rollershutter') !== 'Rollershutter') {
+        throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'Shutter position item cannot be stopped');
+      }
+      return members.shutterPosition;
+    }
     if (this.getDeviceType(device) === 'Vacuum') {
       return this.requireMember(device, 'vacuumPower', 'Vacuum has no vacuumPower member configured');
     }

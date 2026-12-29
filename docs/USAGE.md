@@ -33,6 +33,7 @@ This documentation refers to release [v5.3.0](https://github.com/openhab/openhab
 - Inverted devices now report the matching on/off and running states
 - `inverted` is now ignored for Color items
 - Group shutters with a Dimmer or Number position now report the position they were set to
+- Stop on a group shutter now stops the `Rollershutter` position item, and is reported as not supported for other position items
 
 ### v5.3.0
 

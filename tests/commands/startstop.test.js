@@ -192,4 +192,23 @@ describe('StartStop Command', () => {
       }).toThrow();
     });
   });
+
+  const shutter = (shutterPositionItemType) => ({
+    id: 'Group',
+    customData: {
+      deviceType: 'Shutter',
+      itemType: 'Group',
+      members: { shutterPosition: 'Position' },
+      shutterPositionItemType
+    }
+  });
+
+  test('a group shutter stops its Rollershutter position item', () => {
+    expect(Command.getItemName(shutter('Rollershutter'))).toBe('Position');
+    expect(Command.convertParamsToValue({ start: false }, {}, shutter('Rollershutter'))).toBe('STOP');
+  });
+
+  test.each(['Dimmer', 'Number'])('a group shutter with a %s position cannot be stopped', (type) => {
+    expect(() => Command.getItemName(shutter(type))).toThrow('cannot be stopped');
+  });
 });
