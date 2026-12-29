@@ -517,4 +517,10 @@ describe('Humidifier Device', () => {
 
     expect(Device.getState(item)).toStrictEqual({ on: false, humiditySetpointPercent: 60 });
   });
+
+  test.each(['Dimmer', 'Number'])('single %s humidifier scales its setpoint by maxHumidity', (type) => {
+    const item = { type, state: '32', metadata: { ga: { value: 'HUMIDIFIER', config: { maxHumidity: 80 } } } };
+
+    expect(Device.getState(item).humiditySetpointPercent).toBe(40);
+  });
 });

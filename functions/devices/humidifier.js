@@ -79,7 +79,8 @@ class Humidifier extends DefaultDevice {
       } else if (itemType === 'Dimmer' || itemType === 'Number') {
         const itemState = Math.round(parseFloat(item.state));
         state.on = itemState > 0;
-        state.humiditySetpointPercent = itemState;
+        const maxHumidity = parseInt(config.maxHumidity) || 100;
+        state.humiditySetpointPercent = Math.round(parseFloat(item.state) * (100 / maxHumidity));
       }
     } else {
       // Group-based humidifier with members
