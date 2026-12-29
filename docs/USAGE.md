@@ -32,6 +32,7 @@ This documentation refers to release [v5.3.0](https://github.com/openhab/openhab
 - `inverted=true` now also inverts the percentage of single Dimmer lights and single Dimmer or Number fans
 - Inverted devices now report the matching on/off and running states
 - `inverted` is now ignored for Color items
+- Group shutters with a Dimmer or Number position now report the position they were set to
 
 ### v5.3.0
 
