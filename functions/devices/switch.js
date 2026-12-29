@@ -21,12 +21,8 @@ class Switch extends DefaultDevice {
   }
 
   static getState(item) {
-    let state = item.state === 'ON';
-    if (this.getConfig(item).inverted === true) {
-      state = !state;
-    }
     return {
-      on: state
+      on: this.applyInverted(item, item.state === 'ON')
     };
   }
 }

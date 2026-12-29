@@ -86,6 +86,15 @@ class DefaultDevice {
   }
 
   /**
+   * Commands flip on/off values for inverted items, so reported states have to be flipped the same way
+   * @param {object} item
+   * @param {boolean} value
+   */
+  static applyInverted(item, value) {
+    return this.getConfig(item).inverted === true ? !value : value;
+  }
+
+  /**
    * @param {object} item
    */
   static getMetadata(item) {

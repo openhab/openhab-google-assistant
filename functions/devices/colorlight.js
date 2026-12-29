@@ -35,7 +35,7 @@ class ColorLight extends DefaultDevice {
   static getState(item) {
     const [hue, sat, val] = item.state.split(',').map((s) => Number(s.trim()));
     return {
-      on: val > 0,
+      on: this.applyInverted(item, val > 0),
       brightness: Math.round(val),
       color: {
         spectrumHSV: {

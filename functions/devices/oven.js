@@ -79,23 +79,14 @@ class Oven extends DefaultDevice {
 
   static getState(item) {
     const state = {};
-    const config = this.getConfig(item);
     const members = this.getMembers(item);
 
     if ('ovenPower' in members) {
-      let on = members.ovenPower.state === 'ON';
-      if (config.inverted === true) {
-        on = !on;
-      }
-      state.on = on;
+      state.on = this.applyInverted(item, members.ovenPower.state === 'ON');
     }
 
     if ('ovenRunning' in members) {
-      let isRunning = members.ovenRunning.state === 'ON';
-      if (config.inverted === true) {
-        isRunning = !isRunning;
-      }
-      state.isRunning = isRunning;
+      state.isRunning = this.applyInverted(item, members.ovenRunning.state === 'ON');
       state.isPaused = false;
     }
 

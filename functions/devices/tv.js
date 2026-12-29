@@ -84,10 +84,10 @@ class TV extends DefaultDevice {
     for (const member in members) {
       switch (member) {
         case 'tvPower':
-          state.on = members[member].state === 'ON';
+          state.on = this.applyInverted(item, members[member].state === 'ON');
           break;
         case 'tvMute':
-          state.isMuted = members[member].state === 'ON';
+          state.isMuted = this.applyInverted(item, members[member].state === 'ON');
           break;
         case 'tvInput':
           state.currentInput = members[member].state;

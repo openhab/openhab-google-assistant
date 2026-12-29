@@ -102,9 +102,7 @@ class SecuritySystem extends DefaultDevice {
       state.currentStatusReport = this.getStatusReport(item, members);
     }
 
-    if (this.getConfig(item).inverted === true) {
-      state.isArmed = !state.isArmed;
-    }
+    state.isArmed = this.applyInverted(item, state.isArmed);
 
     return state;
   }

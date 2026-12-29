@@ -97,7 +97,7 @@ class Fan extends DefaultDevice {
     if (itemType !== 'Group') {
       const itemState = Math.round(parseFloat(item.state));
       state.currentFanSpeedPercent = itemState;
-      state.on = itemState > 0;
+      state.on = this.applyInverted(item, itemState > 0);
       if (config.fanSpeeds) {
         state.currentFanSpeedSetting = itemState.toString();
       }
@@ -112,7 +112,7 @@ class Fan extends DefaultDevice {
         }
       }
       if ('fanPower' in members) {
-        state.on = members.fanPower.state === 'ON';
+        state.on = this.applyInverted(item, members.fanPower.state === 'ON');
       }
       if ('fanMode' in members && config.fanModeName && config.fanModeSettings) {
         const modeNames = splitList(config.fanModeName);

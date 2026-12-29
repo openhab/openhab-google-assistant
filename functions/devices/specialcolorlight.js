@@ -125,6 +125,9 @@ class SpecialColorLight extends DefaultDevice {
           break;
       }
     }
+    if ('on' in state) {
+      state.on = this.applyInverted(item, state.on);
+    }
     return state;
   }
 

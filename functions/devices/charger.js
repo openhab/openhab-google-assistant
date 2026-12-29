@@ -34,7 +34,7 @@ class Charger extends DefaultDevice {
     for (const member in members) {
       switch (member) {
         case 'chargerCharging':
-          state.isCharging = members[member].state === 'ON';
+          state.isCharging = this.applyInverted(item, members[member].state === 'ON');
           break;
         case 'chargerPluggedIn':
           state.isPluggedIn = members[member].state === 'ON';
