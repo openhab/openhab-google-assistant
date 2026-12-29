@@ -96,6 +96,14 @@ class DefaultDevice {
 
   /**
    * @param {object} item
+   * @param {number} percent value of the openHAB item
+   */
+  static applyInvertedPercent(item, percent) {
+    return this.getConfig(item).inverted === true ? 100 - percent : percent;
+  }
+
+  /**
+   * @param {object} item
    */
   static getMetadata(item) {
     const config = this.getConfig(item);

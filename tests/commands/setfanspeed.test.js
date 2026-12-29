@@ -67,28 +67,28 @@ describe('SetFanSpeed Command', () => {
   });
 
   test('convertParamsToValue', () => {
-    expect(Command.convertParamsToValue({ fanSpeed: '50' })).toStrictEqual('50');
-    expect(Command.convertParamsToValue({ fanSpeedPercent: 50 })).toStrictEqual('50');
+    expect(Command.convertParamsToValue({ fanSpeed: '50' }, {}, {})).toStrictEqual('50');
+    expect(Command.convertParamsToValue({ fanSpeedPercent: 50 }, {}, {})).toStrictEqual('50');
   });
 
   test('getResponseStates', () => {
-    expect(Command.getResponseStates({ fanSpeed: '50' })).toStrictEqual({
+    expect(Command.getResponseStates({ fanSpeed: '50' }, {}, {})).toStrictEqual({
       currentFanSpeedPercent: 50,
       currentFanSpeedSetting: '50'
     });
-    expect(Command.getResponseStates({ fanSpeedPercent: 50 })).toStrictEqual({
+    expect(Command.getResponseStates({ fanSpeedPercent: 50 }, {}, {})).toStrictEqual({
       currentFanSpeedPercent: 50
     });
-    expect(Command.getResponseStates({ fanSpeedPercent: 0 })).toStrictEqual({
+    expect(Command.getResponseStates({ fanSpeedPercent: 0 }, {}, {})).toStrictEqual({
       currentFanSpeedPercent: 0
     });
     // When both are present, response must match convertParamsToValue's fanSpeed-wins precedence
-    expect(Command.getResponseStates({ fanSpeedPercent: 0, fanSpeed: '50' })).toStrictEqual({
+    expect(Command.getResponseStates({ fanSpeedPercent: 0, fanSpeed: '50' }, {}, {})).toStrictEqual({
       currentFanSpeedPercent: 50,
       currentFanSpeedSetting: '50'
     });
     // An empty fanSpeed is falsy, so convertParamsToValue falls back to fanSpeedPercent — response must match
-    expect(Command.getResponseStates({ fanSpeedPercent: 50, fanSpeed: '' })).toStrictEqual({
+    expect(Command.getResponseStates({ fanSpeedPercent: 50, fanSpeed: '' }, {}, {})).toStrictEqual({
       currentFanSpeedPercent: 50
     });
   });

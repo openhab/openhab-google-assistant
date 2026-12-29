@@ -14,9 +14,9 @@ class DimmableLight extends DefaultDevice {
   }
 
   static getState(item) {
-    const brightness = Math.round(parseFloat(item.state)) || 0;
+    const brightness = Math.round(this.applyInvertedPercent(item, parseFloat(item.state))) || 0;
     return {
-      on: this.applyInverted(item, brightness > 0),
+      on: brightness > 0,
       brightness: brightness
     };
   }

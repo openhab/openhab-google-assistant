@@ -5,9 +5,8 @@ const member = (ga, type, state) => ({ name: ga, type, state, metadata: { ga: { 
 // commands flip these values for inverted items, so the reported state has to flip too
 describe('inverted devices report flipped states', () => {
   test.each([
-    ['LIGHT', 'Dimmer', '50', [], 'on'],
-    ['LIGHT', 'Color', '0,100,50', [], 'on'],
-    ['FAN', 'Dimmer', '50', [], 'on'],
+    ['LIGHT', 'Dimmer', '100', [], 'on'],
+    ['FAN', 'Dimmer', '100', [], 'on'],
     ['FAN', 'Group', 'NULL', [member('fanPower', 'Switch', 'ON')], 'on'],
     ['AC_UNIT', 'Group', 'NULL', [member('fanPower', 'Switch', 'ON')], 'on'],
     [
@@ -35,13 +34,22 @@ describe('inverted devices report flipped states', () => {
     expect(read(true)).toBe(false);
   });
 
-  test('a fan group without fanPower keeps the on state derived from its speed', () => {
-    const item = {
-      type: 'Group',
-      members: [member('fanSpeed', 'Dimmer', '50')],
-      metadata: { ga: { value: 'FAN', config: { inverted: true } } }
-    };
+  test.each([
+    ['LIGHT', 'Dimmer', '20', [], 'brightness', 80],
+    ['FAN', 'Dimmer', '20', [], 'currentFanSpeedPercent', 80],
+    ['LIGHT', 'Color', '0,100,50', [], 'on', true],
+    ['FAN', 'Group', 'NULL', [member('fanSpeed', 'Dimmer', '20')], 'currentFanSpeedPercent', 20],
+    [
+      'SPECIALCOLORLIGHT',
+      'Group',
+      'NULL',
+      [member('lightBrightness', 'Dimmer', '20'), member('lightColor', 'Color', 'NULL')],
+      'brightness',
+      20
+    ]
+  ])('%s %s inverts single Dimmer and Number items only', (ga, type, state, members, key, percent) => {
+    const item = { type, state, members, metadata: { ga: { value: ga, config: { inverted: true } } } };
 
-    expect(findDeviceType(item).getState(item).on).toBe(true);
+    expect(findDeviceType(item).getState(item)[key]).toBe(percent);
   });
 });

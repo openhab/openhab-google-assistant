@@ -21,8 +21,10 @@ class BrightnessAbsolute extends DefaultCommand {
     return device.id;
   }
 
-  static convertParamsToValue(params) {
-    return params.brightness.toString();
+  static convertParamsToValue(params, _, device) {
+    // only a single Dimmer inverts its percentage, for groups and Color items `inverted` covers power only
+    const isDimmer = this.getDeviceType(device) === 'DimmableLight';
+    return (isDimmer ? this.invertPercent(device, params.brightness) : params.brightness).toString();
   }
 
   static getResponseStates(params) {

@@ -24,17 +24,29 @@ class SetFanSpeed extends DefaultCommand {
     return device.id;
   }
 
-  static convertParamsToValue(params) {
-    return (params.fanSpeed || params.fanSpeedPercent).toString();
+  static convertParamsToValue(params, _, device) {
+    // named speeds are item values already, only percentages are inverted
+    if (params.fanSpeed || !this.invertsSpeed(device)) {
+      return (params.fanSpeed || params.fanSpeedPercent).toString();
+    }
+    return this.invertPercent(device, params.fanSpeedPercent).toString();
   }
 
-  static getResponseStates(params) {
+  // for groups `inverted` covers power only, humidifiers never invert their speed
+  static invertsSpeed(device) {
+    return this.getItemType(device) !== 'Group' && this.getDeviceType(device) !== 'Humidifier';
+  }
+
+  static getResponseStates(params, _, device) {
     // Match convertParamsToValue's truthiness-based precedence: fanSpeed wins only when truthy
     const usesFanSpeed = !!params.fanSpeed;
     const states = {
       currentFanSpeedPercent: usesFanSpeed ? Number(params.fanSpeed) : params.fanSpeedPercent
     };
     if (usesFanSpeed) {
+      if (this.invertsSpeed(device)) {
+        states.currentFanSpeedPercent = this.invertPercent(device, states.currentFanSpeedPercent);
+      }
       states.currentFanSpeedSetting = params.fanSpeed;
     }
     return states;

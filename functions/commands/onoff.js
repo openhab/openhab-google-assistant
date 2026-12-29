@@ -46,7 +46,8 @@ class OnOff extends DefaultCommand {
 
   static convertParamsToValue(params, _, device) {
     let on = params.on;
-    if (this.isInverted(device)) {
+    // a Color item holds power and brightness in one value, so it cannot be inverted
+    if (this.isInverted(device) && this.getDeviceType(device) !== 'ColorLight') {
       on = !on;
     }
     return on ? 'ON' : 'OFF';

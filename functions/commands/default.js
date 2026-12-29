@@ -136,6 +136,14 @@ class DefaultCommand {
 
   /**
    * @param {object} device
+   * @param {number} percent value as Google knows it
+   */
+  static invertPercent(device, percent) {
+    return this.isInverted(device) ? 100 - percent : percent;
+  }
+
+  /**
+   * @param {object} device
    */
   static requiresItem(device) {
     return false;

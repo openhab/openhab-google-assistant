@@ -96,8 +96,9 @@ class Fan extends DefaultDevice {
     const state = {};
     if (itemType !== 'Group') {
       const itemState = Math.round(parseFloat(item.state));
-      state.currentFanSpeedPercent = itemState;
-      state.on = this.applyInverted(item, itemState > 0);
+      const speed = this.applyInvertedPercent(item, itemState);
+      state.currentFanSpeedPercent = speed;
+      state.on = speed > 0;
       if (config.fanSpeeds) {
         state.currentFanSpeedSetting = itemState.toString();
       }
