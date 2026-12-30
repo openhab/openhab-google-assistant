@@ -51,17 +51,12 @@ class Vacuum extends DefaultDevice {
       isRunning: false,
       isPaused: false
     };
-    const config = this.getConfig(item);
     const members = this.getMembers(item);
 
     for (const member in members) {
       switch (member) {
         case 'vacuumPower': {
-          let isRunning = members[member].state === 'ON';
-          if (config.inverted === true) {
-            isRunning = !isRunning;
-          }
-          state.isRunning = isRunning;
+          state.isRunning = this.applyInverted(item, members[member].state === 'ON');
           state.isPaused = false; // Default to not paused when running/stopped
           break;
         }

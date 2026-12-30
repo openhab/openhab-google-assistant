@@ -14,12 +14,8 @@ class Lock extends DefaultDevice {
   }
 
   static getState(item) {
-    let state = item.state === 'ON' || item.state === 'CLOSED';
-    if (this.getConfig(item).inverted === true) {
-      state = !state;
-    }
     return {
-      isLocked: state
+      isLocked: this.applyInverted(item, item.state === 'ON' || item.state === 'CLOSED')
     };
   }
 }

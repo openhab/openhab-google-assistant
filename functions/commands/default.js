@@ -136,6 +136,14 @@ class DefaultCommand {
 
   /**
    * @param {object} device
+   * @param {number} percent value as Google knows it
+   */
+  static invertPercent(device, percent) {
+    return this.isInverted(device) ? 100 - percent : percent;
+  }
+
+  /**
+   * @param {object} device
    */
   static requiresItem(device) {
     return false;
@@ -287,7 +295,7 @@ class DefaultCommand {
               const member = item.members.find((m) => m.name === targetItem);
               currentState = member ? this.getNormalizedState(member) : currentState;
             }
-            this.checkCurrentState(targetValue, currentState, params, item);
+            this.checkCurrentState(targetValue, currentState, params, item, device);
           }
 
           const responseStates = this.getResponseStates(params, item, device);

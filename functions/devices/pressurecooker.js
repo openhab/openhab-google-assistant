@@ -47,23 +47,14 @@ class PressureCooker extends DefaultDevice {
 
   static getState(item) {
     const state = {};
-    const config = this.getConfig(item);
     const members = this.getMembers(item);
 
     if ('pressureCookerPower' in members) {
-      let on = members.pressureCookerPower.state === 'ON';
-      if (config.inverted === true) {
-        on = !on;
-      }
-      state.on = on;
+      state.on = this.applyInverted(item, members.pressureCookerPower.state === 'ON');
     }
 
     if ('pressureCookerRunning' in members) {
-      let isRunning = members.pressureCookerRunning.state === 'ON';
-      if (config.inverted === true) {
-        isRunning = !isRunning;
-      }
-      state.isRunning = isRunning;
+      state.isRunning = this.applyInverted(item, members.pressureCookerRunning.state === 'ON');
       state.isPaused = false;
     }
 

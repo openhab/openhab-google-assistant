@@ -14,12 +14,8 @@ class StartStopSwitch extends DefaultDevice {
   }
 
   static getState(item) {
-    let state = item.state === 'ON';
-    if (this.getConfig(item).inverted === true) {
-      state = !state;
-    }
     return {
-      isRunning: state
+      isRunning: this.applyInverted(item, item.state === 'ON')
     };
   }
 }

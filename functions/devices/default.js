@@ -2,6 +2,25 @@
 const { splitList } = require('../utilities.js');
 const packageVersion = require('../package.json').version;
 
+const BOOLEAN_OPTIONS = [
+  'ackNeeded',
+  'blocking',
+  'checkState',
+  'colorTemperatureInverted',
+  'discreteOnly',
+  'inverted',
+  'isRechargeable',
+  'ordered',
+  'orderedInputs',
+  'pinOnDisarmOnly',
+  'queryOnly',
+  'sceneReversible',
+  'supportsContinuousRotation',
+  'supportsDegrees',
+  'tfaAck',
+  'useFahrenheit'
+];
+
 class DefaultDevice {
   static get type() {
     return '';
@@ -54,10 +73,33 @@ class DefaultDevice {
    */
   static getConfig(item) {
     const config = item?.metadata?.ga?.config || {};
-    // quoted values arrive as text; commands and states must read the flag the same way
-    return typeof config.inverted === 'string'
-      ? { ...config, inverted: config.inverted.toLowerCase() === 'true' }
-      : config;
+    // quoted values arrive as text; other text stays as it is, so e.g. ackNeeded="yes" does not turn off
+    const flags = {};
+    for (const option of BOOLEAN_OPTIONS) {
+      const value = typeof config[option] === 'string' && config[option].toLowerCase();
+      // inverted has always read any other text as false
+      if (value === 'true' || value === 'false' || (option === 'inverted' && value !== false)) {
+        flags[option] = value === 'true';
+      }
+    }
+    return { ...config, ...flags };
+  }
+
+  /**
+   * Commands flip on/off values for inverted items, so reported states have to be flipped the same way
+   * @param {object} item
+   * @param {boolean} value
+   */
+  static applyInverted(item, value) {
+    return this.getConfig(item).inverted === true ? !value : value;
+  }
+
+  /**
+   * @param {object} item
+   * @param {number} percent value of the openHAB item
+   */
+  static applyInvertedPercent(item, percent) {
+    return this.getConfig(item).inverted === true ? 100 - percent : percent;
   }
 
   /**

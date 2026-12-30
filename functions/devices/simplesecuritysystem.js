@@ -14,12 +14,8 @@ class SimpleSecuritySystem extends DefaultDevice {
   }
 
   static getState(item) {
-    let state = item.state === 'ON';
-    if (this.getConfig(item).inverted === true) {
-      state = !state;
-    }
     return {
-      isArmed: state
+      isArmed: this.applyInverted(item, item.state === 'ON')
     };
   }
 }

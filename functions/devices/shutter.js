@@ -93,7 +93,10 @@ class Shutter extends OpenCloseDevice {
       // Use shutterPosition member for groups
       const positionState = parseFloat(members.shutterPosition.state);
       const normalizedState = isNaN(positionState) ? 0 : Math.round(positionState);
-      state.openPercent = config.inverted !== true ? 100 - normalizedState : normalizedState;
+      // Rollershutter values count the closed percentage, Dimmer and Number get the open percentage (see OpenClose)
+      const isClosedPercent = members.shutterPosition.type === 'Rollershutter';
+      const openPercent = isClosedPercent ? 100 - normalizedState : normalizedState;
+      state.openPercent = config.inverted !== true ? openPercent : 100 - openPercent;
     } else {
       // Use parent class logic for single items
       const parentState = super.getState(item);

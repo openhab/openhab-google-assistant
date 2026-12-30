@@ -566,4 +566,19 @@ describe('Shutter Device', () => {
       expect(Device.requiredItemTypes).toContain('Contact');
     });
   });
+
+  test.each([
+    ['Rollershutter', false, 80],
+    ['Dimmer', false, 20],
+    ['Number', false, 20],
+    ['Dimmer', true, 80]
+  ])('group with %s position (inverted=%s) at 20 reports openPercent %s', (type, inverted, openPercent) => {
+    const item = {
+      type: 'Group',
+      metadata: { ga: { value: 'SHUTTER', config: { inverted } } },
+      members: [{ name: 'pos', type, state: '20', metadata: { ga: { value: 'shutterPosition' } } }]
+    };
+
+    expect(Device.getState(item).openPercent).toBe(openPercent);
+  });
 });

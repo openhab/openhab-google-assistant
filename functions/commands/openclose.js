@@ -35,10 +35,7 @@ class OpenClose extends DefaultCommand {
       throw new GoogleAssistantError(ERROR_CODES.NOT_SUPPORTED, 'Contact items cannot be used with OpenClose command');
     }
 
-    let openPercent = params.openPercent;
-    if (this.isInverted(device)) {
-      openPercent = 100 - openPercent;
-    }
+    const openPercent = this.invertPercent(device, params.openPercent);
 
     if (actualItemType === 'Rollershutter') {
       return openPercent === 0 ? 'DOWN' : openPercent === 100 ? 'UP' : (100 - openPercent).toString();

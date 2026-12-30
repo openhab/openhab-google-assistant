@@ -64,12 +64,7 @@ class RotateAbsolute extends DefaultCommand {
       targetValue = Math.round((normalizedDegrees / degreeRange) * 100);
     }
 
-    // Handle inversion if device is inverted
-    if (this.isInverted(device)) {
-      targetValue = 100 - targetValue;
-    }
-
-    return targetValue.toString();
+    return this.invertPercent(device, targetValue).toString();
   }
 
   static getResponseStates(params, _, device) {

@@ -45,7 +45,7 @@ class ModesDevice extends DefaultDevice {
   }
 
   static get requiredItemTypes() {
-    return ['Color', 'Dimmer', 'Number', 'Player', 'Rollershutter', 'String', 'Switch'];
+    return ['Number', 'Player', 'Rollershutter', 'String', 'Switch'];
   }
 
   static getState(item) {

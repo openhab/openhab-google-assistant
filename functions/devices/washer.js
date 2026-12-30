@@ -41,15 +41,10 @@ class Washer extends DefaultDevice {
 
   static getState(item) {
     const state = {};
-    const config = this.getConfig(item);
     const members = this.getMembers(item);
 
     if ('washerPower' in members) {
-      let isRunning = members.washerPower.state === 'ON';
-      if (config.inverted === true) {
-        isRunning = !isRunning;
-      }
-      state.isRunning = isRunning;
+      state.isRunning = this.applyInverted(item, members.washerPower.state === 'ON');
       state.isPaused = false;
     }
 

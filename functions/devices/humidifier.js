@@ -77,9 +77,10 @@ class Humidifier extends DefaultDevice {
       if (itemType === 'Switch') {
         state.on = item.state === 'ON';
       } else if (itemType === 'Dimmer' || itemType === 'Number') {
-        const itemState = Math.round(parseFloat(item.state));
-        state.on = itemState > 0;
-        state.humiditySetpointPercent = itemState;
+        // not rounded: on a 0.0-1.0 item (maxHumidity=1) every setpoint below 0.5 would read as off
+        state.on = parseFloat(item.state) > 0;
+        const maxHumidity = parseInt(config.maxHumidity) || 100;
+        state.humiditySetpointPercent = Math.round(parseFloat(item.state) * (100 / maxHumidity));
       }
     } else {
       // Group-based humidifier with members
@@ -112,6 +113,12 @@ class Humidifier extends DefaultDevice {
           state.currentFanSpeedSetting = fanSpeed.toString();
         }
       }
+    }
+
+    // OnOff commands are inverted too, so the reported state has to match.
+    // Not for single Dimmer and Number items: power and setpoint are one value there
+    if ('on' in state && itemType !== 'Dimmer' && itemType !== 'Number') {
+      state.on = this.applyInverted(item, state.on);
     }
 
     return state;

@@ -415,7 +415,7 @@ describe('Default Command', () => {
         const devices = [{ id: 'Item1', customData: { checkState: true } }];
         const result = await TestCommand1.execute(apiHandler, devices, { on: true }, {});
         expect(checkCurrentStateSpy).toHaveBeenCalledTimes(1);
-        expect(checkCurrentStateSpy).toHaveBeenCalledWith('ON', 'OFF', { on: true }, item);
+        expect(checkCurrentStateSpy).toHaveBeenCalledWith('ON', 'OFF', { on: true }, item, devices[0]);
         expect(getItemMock).toHaveBeenCalledTimes(1);
         expect(sendCommandMock).toHaveBeenCalledTimes(1);
         expect(result).toStrictEqual([successResponse]);
@@ -433,7 +433,7 @@ describe('Default Command', () => {
         const devices = [{ id: 'Item1', customData: { checkState: true, members: { tvPower: 'Item1' } } }];
         const result = await TestCommand2.execute(apiHandler, devices, { on: true }, {});
         expect(checkCurrentStateSpy).toHaveBeenCalledTimes(1);
-        expect(checkCurrentStateSpy).toHaveBeenCalledWith('ON', 'OFF', { on: true }, groupItem);
+        expect(checkCurrentStateSpy).toHaveBeenCalledWith('ON', 'OFF', { on: true }, groupItem, devices[0]);
         expect(getItemMock).toHaveBeenCalledTimes(1);
         expect(sendCommandMock).toHaveBeenCalledTimes(1);
         expect(result).toStrictEqual([successResponse]);
@@ -445,7 +445,7 @@ describe('Default Command', () => {
         const devices = [{ id: 'Item1', customData: { checkState: true } }];
         const result = await TestCommand1.execute(apiHandler, devices, { on: true }, {});
         expect(checkCurrentStateSpy).toHaveBeenCalledTimes(1);
-        expect(checkCurrentStateSpy).toHaveBeenCalledWith('ON', 'ON', { on: true }, item);
+        expect(checkCurrentStateSpy).toHaveBeenCalledWith('ON', 'ON', { on: true }, item, devices[0]);
         expect(getItemMock).toHaveBeenCalledTimes(1);
         expect(sendCommandMock).toHaveBeenCalledTimes(0);
         expect(result).toStrictEqual([
@@ -472,7 +472,7 @@ describe('Default Command', () => {
         const devices = [{ id: 'Item1', customData: { checkState: true } }];
         const result = await TestCommand2.execute(apiHandler, devices, { on: true }, {});
         expect(checkCurrentStateSpy).toHaveBeenCalledTimes(1);
-        expect(checkCurrentStateSpy).toHaveBeenCalledWith('ON', 'ON', { on: true }, groupItem);
+        expect(checkCurrentStateSpy).toHaveBeenCalledWith('ON', 'ON', { on: true }, groupItem, devices[0]);
         expect(getItemMock).toHaveBeenCalledTimes(1);
         expect(sendCommandMock).toHaveBeenCalledTimes(0);
         expect(result).toStrictEqual([

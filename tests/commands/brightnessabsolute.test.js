@@ -26,8 +26,8 @@ describe('BrightnessAbsolute Command', () => {
   });
 
   test('convertParamsToValue', () => {
-    expect(Command.convertParamsToValue({ brightness: 0 })).toBe('0');
-    expect(Command.convertParamsToValue({ brightness: 100 })).toBe('100');
+    expect(Command.convertParamsToValue({ brightness: 0 }, {}, {})).toBe('0');
+    expect(Command.convertParamsToValue({ brightness: 100 }, {}, {})).toBe('100');
   });
 
   test('getResponseStates', () => {

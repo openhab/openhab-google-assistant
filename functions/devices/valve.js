@@ -14,12 +14,8 @@ class Valve extends DefaultDevice {
   }
 
   static getState(item) {
-    let state = item.state === 'ON';
-    if (this.getConfig(item).inverted === true) {
-      state = !state;
-    }
     return {
-      openPercent: state ? 100 : 0
+      openPercent: this.applyInverted(item, item.state === 'ON') ? 100 : 0
     };
   }
 }
