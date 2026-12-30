@@ -36,10 +36,12 @@ describe('inverted percentages in commands', () => {
   });
 
   test.each([
-    [100, '0', 'maxSpeedReached'],
-    [0, '100', 'minSpeedReached']
-  ])('repeating %i%% on an inverted fan reports %s', (fanSpeedPercent, raw, errorCode) => {
-    expect(() => SetFanSpeed.checkCurrentState(raw, raw, { fanSpeedPercent })).toThrow(
+    [{ fanSpeedPercent: 100 }, '0', 'maxSpeedReached'],
+    [{ fanSpeedPercent: 0 }, '100', 'minSpeedReached'],
+    [{ fanSpeed: '0' }, '0', 'maxSpeedReached'],
+    [{ fanSpeed: '100' }, '100', 'minSpeedReached']
+  ])('repeating %j on an inverted fan reports %s', (params, raw, errorCode) => {
+    expect(() => SetFanSpeed.checkCurrentState(raw, raw, params, {}, device('Fan', 'Dimmer'))).toThrow(
       expect.objectContaining({ errorCode })
     );
   });

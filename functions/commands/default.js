@@ -295,7 +295,7 @@ class DefaultCommand {
               const member = item.members.find((m) => m.name === targetItem);
               currentState = member ? this.getNormalizedState(member) : currentState;
             }
-            this.checkCurrentState(targetValue, currentState, params, item);
+            this.checkCurrentState(targetValue, currentState, params, item, device);
           }
 
           const responseStates = this.getResponseStates(params, item, device);

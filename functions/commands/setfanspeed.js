@@ -52,14 +52,14 @@ class SetFanSpeed extends DefaultCommand {
     return states;
   }
 
-  static checkCurrentState(target, state, params) {
+  static checkCurrentState(target, state, params, item, device) {
     const targetNum = parseFloat(target);
     const stateNum = parseFloat(state);
 
     if (!isNaN(targetNum) && !isNaN(stateNum)) {
       if (Math.abs(targetNum - stateNum) < 1) {
-        // item values are reversed on inverted devices, the requested percentage is not
-        const percent = params?.fanSpeed ? stateNum : (params?.fanSpeedPercent ?? stateNum);
+        // item values are reversed on inverted devices, so pick the limit by the percentage Google gets back
+        const percent = device ? this.getResponseStates(params, item, device).currentFanSpeedPercent : stateNum;
         let errorCode = ERROR_CODES.ALREADY_IN_STATE;
         if (percent >= 100) errorCode = ERROR_CODES.MAX_SPEED_REACHED;
         else if (percent <= 0) errorCode = ERROR_CODES.MIN_SPEED_REACHED;
